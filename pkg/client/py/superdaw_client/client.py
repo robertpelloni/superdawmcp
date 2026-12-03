@@ -115,7 +115,13 @@ class SuperDAWClient:
 
     def transport_control(self, playing: bool, bpm: Optional[float] = None, daw: Optional[str] = None):
         args = {"playing": playing}
-        if bpm: args["bpm"] = bpm
+        if bpm:
+            args["bpm"] = bpm
+            self._last_bpm = bpm
+        elif getattr(self, "_last_bpm", None):
+            # Server defaults a missing bpm to 120.0 and stomps Live's tempo;
+            # re-send the last tempo we set instead. (2026-12-03 tempo fix)
+            args["bpm"] = self._last_bpm
         if daw: args["daw"] = daw
         return self._call("tools/call", {"name": "superdaw_transport_control", "arguments": args})
 

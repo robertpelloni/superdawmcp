@@ -119,9 +119,12 @@ func (a *AbletonLiveDriver) SetTransportState(playing bool, bpm float64) error {
 	}
 	m.Append(v)
 	a.OSCClient.Send(m)
+	if bpm > 0 {
 	m2 := osc.NewMessage("/superdaw/transport/tempo")
 	m2.Append(float32(bpm))
 	return a.OSCClient.Send(m2)
+	}
+	return nil
 }
 
 func (a *AbletonLiveDriver) GetTransportState() (bool, float64, error) {

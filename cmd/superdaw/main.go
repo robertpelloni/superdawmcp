@@ -100,7 +100,7 @@ func main() {
 			case "transport":
 				if len(m.Arguments) > 0 {
 					p, _ := m.Arguments[0].(int32)
-					driver.SetTransportState(p == 1, 120.0)
+					driver.SetTransportState(p == 1, link.GetTempo()) // was hardcoded 120.0 (fixed 2026-12-03)
 				}
 			case "volume":
 				if len(m.Arguments) > 1 {
@@ -130,7 +130,7 @@ func main() {
 			if len(m.Arguments) > 0 {
 				p, _ := m.Arguments[0].(int32)
 				if drv, err := manager.Get(""); err == nil {
-					drv.SetTransportState(p == 1, 120.0)
+					drv.SetTransportState(p == 1, link.GetTempo()) // was hardcoded 120.0 (fixed 2026-12-03)
 				}
 			}
 		})
@@ -384,7 +384,7 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		result = fmt.Sprintf("Generated %d/%d Euclidean rhythm on track %s", int(hits), int(steps), id)
 	case "superdaw_transport_control":
 		p, _ := args["playing"].(bool); b, ok := args["bpm"].(float64)
-		if !ok { b = 120.0 }
+		if !ok { b = link.GetTempo() } // was 120.0: a stop call without bpm stomped Live tempo to 120 (fixed 2026-12-03)
 		driver.SetTransportState(p, b); dash.UpdateDAW(roomID, instanceID, p, b); link.Sync(p, b)
 		manager.CacheTransportState(manager.ResolveID(instanceID), p, b)
 		msg := "Transport: Play"
