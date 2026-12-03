@@ -123,17 +123,19 @@ def main():
     send_osc("/superdaw/track/instrument", drums_idx, "808 Core Kit")
     time.sleep(5)
 
-    # Bass: Simpler (empty, but will play MIDI notes)
-    send_osc("/superdaw/track/instrument", bass_idx, "Simpler")
-    time.sleep(5)
+    # Bass: Surge XT via the VST handler. Bare "Simpler" loads an empty,
+    # silent device shell (diagnosed 2026-12-02, SMOKE-TEST.md addendum).
+    # VST browser load took ~14 s in testing; allow 20 s per load.
+    send_osc("/superdaw/track/vst", bass_idx, "Surge XT")
+    time.sleep(20)
 
-    # Lead: Impulse (has some built-in sounds)
-    send_osc("/superdaw/track/instrument", lead_idx, "Impulse")
-    time.sleep(5)
+    # Lead: Surge XT via the VST handler (bare "Impulse" is empty too)
+    send_osc("/superdaw/track/vst", lead_idx, "Surge XT")
+    time.sleep(20)
 
-    # Pad: Simpler
-    send_osc("/superdaw/track/instrument", pad_idx, "Simpler")
-    time.sleep(5)
+    # Pad: Surge XT via the VST handler
+    send_osc("/superdaw/track/vst", pad_idx, "Surge XT")
+    time.sleep(20)
 
     log("Instruments loaded")
 

@@ -76,6 +76,13 @@ def load_instrument(track_idx, instrument_name):
     print(f"  Loaded '{instrument_name}' on track {track_idx}")
 
 
+def load_vst(track_idx, plugin_name):
+    """Load a VST plugin via the dedicated VST handler (proven on pink)."""
+    send_osc("/superdaw/track/vst", track_idx, plugin_name)
+    wait(20)  # VST browser load measured ~14 s on pink; allow 20
+    print(f"  Loaded VST '{plugin_name}' on track {track_idx}")
+
+
 def write_clip_from_file(track_idx, clip_idx, name, length, notes):
     """Write clip via JSON file. Notes must be dicts with keys:
     pitch, start_beat, duration, velocity, mute."""
@@ -111,7 +118,12 @@ def set_pan(track_idx, pan):
 
 
 def transport(playing, bpm):
-    send_osc("/superdaw/transport", 1 if playing else 0, bpm)
+    # PATCHED 2026-12-03: the installed SuperDAW.py has no combined
+    # "/superdaw/transport" handler - only /transport/tempo and
+    # /transport/play exist, so the original call was silently ignored
+    # (tempo never set, playback never started by this function).
+    send_osc("/superdaw/transport/tempo", float(bpm))
+    send_osc("/superdaw/transport/play", 1 if playing else 0)
 
 
 # --- Musical Constants ---
@@ -329,8 +341,8 @@ def snare_pattern(bars=128):
     notes = []
     for bar in range(bars):
         bar_start = bar * 4.0
-        notes.append(note(40, 100, bar_start + 1.0, 0.25))
-        notes.append(note(40, 100, bar_start + 3.0, 0.25))
+        notes.append(note(38, 100, bar_start + 1.0, 0.25))  # PATCHED pitch: 38 = snare in 808 Core Kit
+        notes.append(note(38, 100, bar_start + 3.0, 0.25))
     return notes
 
 
@@ -350,10 +362,10 @@ def build_psytrance():
     wait(1)
 
     # === DRUM TRACK ===
-    print("[1/7] Creating Drum Track...")
+    print("[1/8] Creating Drum Track...")
     kick_idx = create_track("Kick", "midi")
     # Load Drum Rack via instrument search
-    load_instrument(kick_idx, "Drum Rack")
+    load_instrument(kick_idx, "808 Core Kit")  # PATCHED: bare "Drum Rack" is an empty, silent shell
 
     kick_notes = psykick_pattern(128)
     write_clip_from_file(kick_idx, 0, "Kick Main", 128 * 4, kick_notes)
@@ -362,9 +374,9 @@ def build_psytrance():
     print()
 
     # === HI-HAT TRACK ===
-    print("[2/7] Creating Hi-Hat Track...")
+    print("[2/8] Creating Hi-Hat Track...")
     hh_idx = create_track("HiHats", "midi")
-    load_instrument(hh_idx, "Drum Rack")
+    load_instrument(hh_idx, "808 Core Kit")  # PATCHED: see kick track
     hh_notes = hihat_pattern(128)
     write_clip_from_file(hh_idx, 0, "HiHats Main", 128 * 4, hh_notes)
     set_volume(hh_idx, 0.70)  # -6dB approx
@@ -372,9 +384,9 @@ def build_psytrance():
     print()
 
     # === SNARE TRACK ===
-    print("[3/7] Creating Snare Track...")
+    print("[3/8] Creating Snare Track...")
     snare_idx = create_track("Snare", "midi")
-    load_instrument(snare_idx, "Drum Rack")
+    load_instrument(snare_idx, "808 Core Kit")  # PATCHED: see kick track
     snare_notes = snare_pattern(128)
     write_clip_from_file(snare_idx, 0, "Snare Main", 128 * 4, snare_notes)
     set_volume(snare_idx, 0.75)  # -4dB approx
@@ -382,9 +394,9 @@ def build_psytrance():
     print()
 
     # === BASS TRACK (Surge XT) ===
-    print("[4/7] Creating Psytrance Bass (Surge XT)...")
+    print("[4/8] Creating Psytrance Bass (Surge XT)...")
     bass_idx = create_track("Psy Bass", "midi")
-    load_instrument(bass_idx, "Surge XT")
+    load_vst(bass_idx, "Surge XT")  # PATCHED: dedicated VST handler (proven path)
 
     bass_notes = psybass_pattern(midi_pitch("A1"), 128)
     write_clip_from_file(bass_idx, 0, "Psy Bass Main", 128 * 4, bass_notes)
@@ -393,9 +405,9 @@ def build_psytrance():
     print()
 
     # === LEAD TRACK (Surge XT) ===
-    print("[5/7] Creating Lead (Surge XT)...")
+    print("[5/8] Creating Lead (Surge XT)...")
     lead_idx = create_track("Lead", "midi")
-    load_instrument(lead_idx, "Surge XT")
+    load_vst(lead_idx, "Surge XT")  # PATCHED: dedicated VST handler (proven path)
 
     lead_notes = lead_pattern(128)
     write_clip_from_file(lead_idx, 0, "Lead Main", 128 * 4, lead_notes)
@@ -404,9 +416,9 @@ def build_psytrance():
     print()
 
     # === PAD TRACK (Surge XT) ===
-    print("[6/7] Creating Pad (Surge XT)...")
+    print("[6/8] Creating Pad (Surge XT)...")
     pad_idx = create_track("Pad", "midi")
-    load_instrument(pad_idx, "Surge XT")
+    load_vst(pad_idx, "Surge XT")  # PATCHED: dedicated VST handler (proven path)
 
     pad_notes = pad_pattern(128)
     write_clip_from_file(pad_idx, 0, "Pad Main", 128 * 4, pad_notes)
@@ -415,14 +427,46 @@ def build_psytrance():
     print()
 
     # === ARP TRACK (Surge XT) ===
-    print("[7/7] Creating Arpeggio (Surge XT)...")
+    print("[7/8] Creating Arpeggio (Surge XT)...")
     arp_idx = create_track("Arp", "midi")
-    load_instrument(arp_idx, "Surge XT")
+    load_vst(arp_idx, "Surge XT")  # PATCHED: dedicated VST handler (proven path)
 
     arp_notes = arp_pattern(128)
     write_clip_from_file(arp_idx, 0, "Arp Main", 128 * 4, arp_notes)
     set_volume(arp_idx, 0.55)  # -10dB approx
     set_pan(arp_idx, 0.4)
+    print()
+
+    # === RISER TRACK (Surge XT) ===
+    # ADDED 2026-12-03: fx_riser_pattern() existed but was never used.
+    print("[8/8] Creating Riser (Surge XT)...")
+    riser_idx = create_track("Riser", "midi")
+    load_vst(riser_idx, "Surge XT")
+
+    riser_notes = fx_riser_pattern(128)
+    write_clip_from_file(riser_idx, 0, "Riser Main", 128 * 4, riser_notes)
+    set_volume(riser_idx, 0.40)
+    set_pan(riser_idx, 0.0)
+    print()
+
+    # === Launch all session clips (nothing sounds in Session view otherwise) ===
+    print("Launching clips...")
+    for _idx in (kick_idx, hh_idx, snare_idx, bass_idx, lead_idx, pad_idx, arp_idx, riser_idx):
+        send_osc("/superdaw/clip/launch", _idx, 0)
+        wait(0.3)
+    print()
+
+    # === MIDI CC automation (on top of the patches, not the patches) ===
+    # automate_surge_xt.py's built-in default indices (8-11) are stale;
+    # pass the real indices from this build.
+    try:
+        import automate_surge_xt as _auto
+        _auto.automate_bass(bass_idx)
+        _auto.automate_lead(lead_idx)
+        _auto.automate_pad(pad_idx)
+        _auto.automate_arp(arp_idx)
+    except Exception as e:
+        print("  CC automation step failed (non-fatal):", e)
     print()
 
     # === Set transport and start ===
@@ -433,17 +477,19 @@ def build_psytrance():
     print("=" * 60)
     print()
     print("Track layout:")
-    print(f"  Track {kick_idx}: Kick (Drum Rack)")
-    print(f"  Track {hh_idx}: Hi-Hats (Drum Rack)")
-    print(f"  Track {snare_idx}: Snare (Drum Rack)")
+    print(f"  Track {kick_idx}: Kick (808 Core Kit)")
+    print(f"  Track {hh_idx}: Hi-Hats (808 Core Kit)")
+    print(f"  Track {snare_idx}: Snare (808 Core Kit)")
     print(f"  Track {bass_idx}: Psy Bass (Surge XT)")
     print(f"  Track {lead_idx}: Lead (Surge XT)")
     print(f"  Track {pad_idx}: Pad (Surge XT)")
     print(f"  Track {arp_idx}: Arpeggio (Surge XT)")
+    print(f"  Track {riser_idx}: Riser (Surge XT)")
     print()
-    print("NOTE: Surge XT loads with default 'Init' preset.")
-    print("You can tweak parameters in the Ableton UI for each track.")
-    print("The default init preset produces sound - check audio output!")
+    print("NOTE: Surge XT tracks load with the 'Init Saw' patch here; the")
+    print("role patches (Psy Bass / Psy Lead / Psy Pad / Psy Arp) are applied")
+    print("to the saved .als afterwards by surge_patches.py, because Surge")
+    print("exposes no patch parameters to Live's API (verified 2026-12-03).")
 
 
 if __name__ == "__main__":
