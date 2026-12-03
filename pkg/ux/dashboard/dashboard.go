@@ -3,7 +3,7 @@ package dashboard
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/gorilla/websocket"
+	"html"
 	"net/http"
 	"os"
 	"sync"
@@ -80,12 +80,10 @@ var CommandBus = make(chan InternalCommand, 64)
 // StartDashboard initiates the web dashboard server, websocket hub, and REST endpoints
 func StartDashboard(port int, scanner *vst.Scanner) (*DashboardState, *http.ServeMux) {
 	state := &DashboardState{
-		DAWs:    make(map[string]DAWState),
-		Patches: []AudioPatch{},
-		clients: make(map[*websocket.Conn]bool),
+		rooms: make(map[string]*RoomState),
 	}
 	// Create default room
-	orchestrator.getOrCreateRoom("default")
+	state.getOrCreateRoom("default")
 
 	mux := http.NewServeMux()
 
@@ -160,10 +158,11 @@ func StartDashboard(port int, scanner *vst.Scanner) (*DashboardState, *http.Serv
 		if err != nil {
 			return
 		}
-		state.mu.Lock()
-		state.clients[conn] = true
-		state.mu.Unlock()
-		state.broadcast()
+		room := state.getOrCreateRoom(roomID)
+		room.mu.Lock()
+		room.Presences[conn] = &ClientPresence{ID: fmt.Sprintf("%p", conn)}
+		room.mu.Unlock()
+		room.broadcast()
 	})
 
 	// OBS Overlay Subview
@@ -215,7 +214,7 @@ func StartDashboard(port int, scanner *vst.Scanner) (*DashboardState, *http.Serv
 		Handler: mux,
 	}
 	go server.ListenAndServe()
-	return orchestrator, mux
+	return state, mux
 }
 
 func (s *DashboardState) getOrCreateRoom(id string) *RoomState {
