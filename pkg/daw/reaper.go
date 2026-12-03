@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -203,10 +204,79 @@ func (r *ReaperDriver) SetTrackInstrument(id string, instrument string) error {
 	return err
 }
 
+// bridgeResultOK unwraps a bridge response: callBridge returns the decoded
+// JSON with a nil Go error even when the Lua side reported failure
+// (ok=false plus an error string), so callers must check the payload.
+func bridgeResultOK(res map[string]interface{}) error {
+	if ok, _ := res["ok"].(bool); !ok {
+		if msg, _ := res["error"].(string); msg != "" {
+			return fmt.Errorf("bridge error: %s", msg)
+		}
+		return fmt.Errorf("bridge call failed: %v", res)
+	}
+	return nil
+}
+
+// WriteMIDIClip creates one MIDI item on the given track and inserts the
+// notes. Fixed in Phase 2 (2026-12-03); the original hardcoded track 0 /
+// item 0, a 4-second item and 0.5-length notes, and discarded every error.
+//
+//   - id is the REAPER track index (as used by the other bridge calls).
+//   - REAPER has no clip slots, so idx cannot address an existing item;
+//     a new item is created at beat 0 and the notes go into that item
+//     (its bridge-returned index), sized to the last note end.
+//   - The Lua bridge speaks project seconds: CreateMIDIItem and
+//     InsertMIDINote both feed their time arguments to
+//     MIDI_GetPPQPosFromProjTime. MIDINote times are beats, so they are
+//     converted with the current tempo (driver state first, then the
+//     project tempo via the bridge, then 120 BPM).
 func (r *ReaperDriver) WriteMIDIClip(id string, idx int, notes []MIDINote) error {
-	r.callBridge("CreateMIDIItem", []interface{}{0, 0, 4.0})
+	trackIdx, err := strconv.Atoi(id)
+	if err != nil {
+		return fmt.Errorf("reaper WriteMIDIClip: track id %q is not a track index: %w", id, err)
+	}
+	if len(notes) == 0 {
+		return fmt.Errorf("reaper WriteMIDIClip: no notes")
+	}
+	bpm := r.state.tempo
+	if bpm <= 0 {
+		if res, err := r.callBridge("GetTempo", nil); err == nil {
+			if v, ok := res["ret"].(float64); ok && v > 0 {
+				bpm = v
+			}
+		}
+	}
+	if bpm <= 0 {
+		bpm = 120
+	}
+	secPerBeat := 60.0 / bpm
+	endBeat := 0.0
 	for _, n := range notes {
-		r.callBridge("InsertMIDINote", []interface{}{0, 0, n.Pitch, n.StartBeat, 0.5, n.Velocity, 1})
+		if e := float64(n.StartBeat + n.Duration); e > endBeat {
+			endBeat = e
+		}
+	}
+	res, err := r.callBridge("CreateMIDIItem", []interface{}{trackIdx, 0.0, endBeat * secPerBeat})
+	if err != nil {
+		return fmt.Errorf("reaper WriteMIDIClip: CreateMIDIItem: %w", err)
+	}
+	if err := bridgeResultOK(res); err != nil {
+		return fmt.Errorf("reaper WriteMIDIClip: CreateMIDIItem: %w", err)
+	}
+	itemIdxF, ok := res["item_index"].(float64)
+	if !ok {
+		return fmt.Errorf("reaper WriteMIDIClip: CreateMIDIItem returned no item_index: %v", res)
+	}
+	itemIdx := int(itemIdxF)
+	for _, n := range notes {
+		res, err := r.callBridge("InsertMIDINote", []interface{}{trackIdx, itemIdx, n.Pitch,
+			float64(n.StartBeat) * secPerBeat, float64(n.Duration) * secPerBeat, n.Velocity, 0})
+		if err != nil {
+			return fmt.Errorf("reaper WriteMIDIClip: InsertMIDINote pitch %d: %w", n.Pitch, err)
+		}
+		if err := bridgeResultOK(res); err != nil {
+			return fmt.Errorf("reaper WriteMIDIClip: InsertMIDINote pitch %d: %w", n.Pitch, err)
+		}
 	}
 	return nil
 }
