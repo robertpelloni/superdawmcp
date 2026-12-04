@@ -140,6 +140,7 @@ ROLE_PATTERNS = [
     ("pad", ["pad"]),
     ("arp", ["arp"]),
     ("riser", ["riser", "sweep", "fx"]),
+    ("impacts", ["impacts"]),
 ]
 
 
@@ -315,6 +316,8 @@ EFFECT_PLAN = {
     "arp":   ["Echo", "Auto Filter", "EQ Eight"],
     # riser: filter (long sweeps) + reverb swell + saturator edge
     "riser": ["Auto Filter", "Reverb", "Saturator"],
+    # impacts: sweepable filter + big reverb tail + saturator weight
+    "impacts": ["Auto Filter", "Reverb", "Saturator"],
 }
 
 # Parameter intents per role: (device, param, value) in the units above.
@@ -398,6 +401,14 @@ PARAM_PLAN = {
         ("3 Band Ambience Reverb", "High Decay", 50.0),
         ("Saturator", "Drive", 3.0), ("Saturator", "Dry/Wet", 0.3),
     ],
+    "impacts": [
+        ("Auto Filter", "Frequency", filter_note(600)),
+        ("Auto Filter", "Resonance", 0.55),
+        ("3 Band Ambience Reverb", "Mid Dry/Wet", 65.0),
+        ("3 Band Ambience Reverb", "Mid Decay", 55.0),
+        ("3 Band Ambience Reverb", "High Decay", 45.0),
+        ("Saturator", "Drive", 3.0), ("Saturator", "Dry/Wet", 0.3),
+    ],
 }
 
 # --fixup mode: the 2026-12-03 first pass loaded the right devices but
@@ -412,22 +423,22 @@ FIXUP_LOAD = {"lead": ["Echo"], "arp": ["Echo"]}
 MIX_PLAN = {
     "kick": (0.85, 0.0), "bass": (0.80, 0.0), "snare": (0.72, -0.10),
     "hats": (0.62, 0.15), "lead": (0.68, 0.10), "pad": (0.45, -0.20),
-    "arp": (0.50, 0.25), "riser": (0.38, 0.0),
+    "arp": (0.50, 0.25), "riser": (0.38, 0.0), "impacts": (0.42, -0.10),
 }
 
 
 def automation_events(role):
     """CC 74/71 envelopes per role, sent via /superdaw/clip/cc.
-    WARNING (verified 2026-12-03): the installed SuperDAW.py clip/cc
-    handler reads param.automation_envelope, which is None for session
-    clips in Live 10 (the working API is clip.create_automation_envelope),
-    so these writes are currently PROCESSED BUT NOT PERSISTED - Live's log
-    shows "CC automation processed" with no "Automated ..." lines. The
-    events are still sent (harmless, and they will land if the remote
-    script is ever fixed); audible movement in the meantime comes from
-    --perform mode. 128 bars = 512 beats; sections of 32 bars
-    = 128 beats: [intro 0-127][build 128-255][drop 256-383][break/final
-    384-511]."""
+    HISTORY: until 2026-12-03 these writes were PROCESSED BUT NOT
+    PERSISTED - the installed SuperDAW.py clip/cc handler read
+    param.automation_envelope, which is None for session clips in
+    Live 10. The handler was FIXED 2026-12-03 (superdawmcp: it now uses
+    clip.create_automation_envelope(param); see
+    pkg/agents/ableton/fix_clip_cc_automation.py), so on a patched
+    install the envelopes below land on the tracks' Auto Filter
+    Frequency/Resonance parameters and persist in the saved set.
+    128 bars = 512 beats; sections of 32 bars = 128 beats:
+    [intro 0-127][build 128-255][drop 256-383][break/final 384-511]."""
     ev = []
     if role == "lead":
         ev += cc_ramp(74, 62, 78, 0, 124, steps=12)          # intro: half-open
@@ -447,6 +458,13 @@ def automation_events(role):
         for start in (96, 224, 352, 480):
             ev += cc_ramp(74, 18, 126, start, start + 28, steps=14)
             ev += cc_ramp(74, 126, 30, start + 28, start + 32, steps=2)
+    elif role == "impacts":
+        # filter sweeps rising into the drop hits (beats 176-191 =
+        # bars 44-47, 304-319 = bars 76-79, 432-447 = bars 108-111 in
+        # the "suck it in the aff" section layout; harmless elsewhere)
+        for start in (176, 304, 432):
+            ev += cc_ramp(74, 20, 120, start, start + 11, steps=10)
+            ev += cc_ramp(74, 120, 40, start + 12, start + 15, steps=2)
     elif role == "pad":
         ev += cc_lfo(74, 58, 88, 0, 508, rate_bars=16, step=4.0)
     elif role == "arp":
@@ -588,6 +606,11 @@ def main():
     log("Session: %s tracks, tempo %s, returns %s"
         % (sess.get("track_count"), sess.get("tempo"),
            sess.get("return_track_count")))
+    # Perform-mode timing follows the SESSION tempo, not the constant
+    # this module was first written with (148 for the first build).
+    if sess.get("tempo"):
+        globals()["BPM"] = float(sess["tempo"])
+        log("Perform-mode BPM set from session tempo: %s" % BPM)
     for role, _ in ROLE_PATTERNS:
         if role in roles:
             log("  role %-6s -> track %d (%s)"

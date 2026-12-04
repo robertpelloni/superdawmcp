@@ -107,6 +107,51 @@ PATCHES = {
             "a_drift": 0.25,                 # analog drift for movement
         },
     },
+    # Full-On Lead (added 2026-12-03 for "suck it in the aff"):
+    # brighter and wider than Psy Lead - higher cutoff, more resonance,
+    # 5-voice unison, shorter glide, longer singing release.
+    "fullon_lead": {
+        "meta_name": "Full-On Lead",
+        "params": {
+            "a_filter1_cutoff": 3.60,        # ~5.2 kHz
+            "a_filter1_resonance": 0.62,
+            "a_filter1_envmod": 12.0,
+            "a_filter1_keytrack": 0.33,
+            "a_env1_attack": -8.0, "a_env1_decay": -1.2,
+            "a_env1_sustain": 0.65, "a_env1_release": -2.8,
+            "a_env2_attack": -8.0, "a_env2_decay": -0.8,
+            "a_env2_sustain": 0.85, "a_env2_release": -2.2,
+            "a_polymode": 1,                 # Mono
+            "a_portamento": -3.3,            # ~100 ms glide
+            "a_osc1_param5": 0.24,           # unison detune
+            "a_osc1_param6": 5,              # 5 voices
+            "a_mute_o2": 0,                  # osc2 on
+            "a_level_o2": 0.45,
+            "a_osc2_pitch": 0.10,            # +10 cents
+            "a_osc2_param5": 0.20,
+            "a_osc2_param6": 3,
+        },
+    },
+    # Psy FX (added 2026-12-03): impacts / whooshes - huge slow filter
+    # sweep from a dark base, long tails.
+    "fx": {
+        "meta_name": "Psy FX",
+        "params": {
+            "a_filter1_cutoff": 0.20,        # ~490 Hz base, env sweeps it
+            "a_filter1_resonance": 0.60,
+            "a_filter1_envmod": 26.0,        # massive filter-EG sweep
+            "a_filter1_keytrack": 0.0,
+            "a_env1_attack": -2.0, "a_env1_decay": 0.8,
+            "a_env1_sustain": 0.25, "a_env1_release": 1.2,
+            "a_env2_attack": -6.0, "a_env2_decay": 0.6,
+            "a_env2_sustain": 0.50, "a_env2_release": 1.4,
+            "a_polymode": 0,                 # Poly
+            "a_portamento": -8.0,
+            "a_osc1_param5": 0.05,
+            "a_osc1_param6": 1,
+            "a_drift": 0.10,
+        },
+    },
     # Plucky arp: bright-ish, resonant, zero-sustain envelopes.
     "arp": {
         "meta_name": "Psy Arp",
@@ -129,6 +174,8 @@ PATCHES = {
 
 # Track name (substring, case-insensitive) -> role
 TRACK_ROLES = [
+    ("full-on lead", "fullon_lead"),
+    ("impacts", "fx"),
     ("psy bass", "bass"),
     ("bass", "bass"),
     ("psy lead", "lead"),
