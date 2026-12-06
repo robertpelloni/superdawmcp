@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +18,9 @@ import (
 // to validate performance, routing, and stability under realistic conditions.
 func TestIntegration_RealWorldE2E(t *testing.T) {
 	binPath := "./superdaw-e2e-test"
+	if runtime.GOOS == "windows" {
+		binPath += ".exe"  // Windows exec requires a .exe name (go build -o keeps the exact name)
+	}
 	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("Failed to build: %v\nOutput: %s", err, string(out))
@@ -26,7 +31,7 @@ func TestIntegration_RealWorldE2E(t *testing.T) {
 	go mockDAW.Start()
 	defer mockDAW.Stop()
 
-	cmd := exec.Command(binPath)
+	cmd := exec.Command(func() string { a, _ := filepath.Abs(binPath); return a }())
 	stdin, _ := cmd.StdinPipe()
 	stdout, _ := cmd.StdoutPipe()
 	if err := cmd.Start(); err != nil {

@@ -3,6 +3,7 @@ package integration
 import (
 	"os"
 	"os/exec"
+	"runtime"
 	"testing"
 	"time"
 
@@ -11,6 +12,10 @@ import (
 
 func TestIntegration_EndToEnd(t *testing.T) {
 	binPath := "./superdaw-mcp-test"
+	if runtime.GOOS == "windows" {
+		// Windows exec requires a .exe name (go build -o keeps the exact name)
+		binPath += ".exe"
+	}
 	// Build the main binary package
 	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
@@ -78,6 +83,9 @@ func TestIntegration_EndToEnd(t *testing.T) {
 
 func TestIntegration_Bitwig(t *testing.T) {
 	binPath := "./superdaw-mcp-bitwig-test"
+	if runtime.GOOS == "windows" {
+		binPath += ".exe"  // Windows exec requires a .exe name (go build -o keeps the exact name)
+	}
 	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("Failed to build: %v\nOutput: %s", err, string(out))

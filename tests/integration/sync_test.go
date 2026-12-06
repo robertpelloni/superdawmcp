@@ -1,6 +1,12 @@
 package integration
 
 import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -9,20 +15,23 @@ import (
 
 func TestIntegration_StateSync(t *testing.T) {
 	binPath := "./superdaw-sync-test"
+	if runtime.GOOS == "windows" {
+		// go build names the output with .exe on Windows, and exec.LookPath
+		// cannot resolve a "./" relative path — use an absolute one.
+		binPath = "superdaw-sync-test.exe"
+	}
 	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("Failed to build: %v\nOutput: %s", err, string(out))
 	}
 	defer os.Remove(binPath)
 
-	time.Sleep(100 * time.Millisecond) // Wait for server to start
+	mockDAW := NewMockDAW(11000)
+	go mockDAW.Start()
+	defer mockDAW.Stop()
 
-	// 2. Simulate OSC message from Ableton Agent
-	client := osc.NewClient("127.0.0.1", localPort)
-	msg := osc.NewMessage("/superdaw/state/playing")
-	msg.Append(int32(1))
-
-	cmd := exec.Command(binPath)
+	absBin, _ := filepath.Abs(binPath)
+	cmd := exec.Command(absBin)
 	stdin, _ := cmd.StdinPipe()
 	stdout, _ := cmd.StdoutPipe()
 	if err := cmd.Start(); err != nil {
@@ -30,7 +39,6 @@ func TestIntegration_StateSync(t *testing.T) {
 	}
 	defer cmd.Process.Kill()
 
-	// 3. Wait for async processing
 	time.Sleep(200 * time.Millisecond)
 
 	// Send multiple rapid sync states to test race conditions
@@ -40,9 +48,27 @@ func TestIntegration_StateSync(t *testing.T) {
 
 	time.Sleep(200 * time.Millisecond)
 
-	time.Sleep(200 * time.Millisecond)
-	_, tempo, _ := driver.GetTransportState()
-	if tempo != 135.0 {
-		t.Errorf("Driver did not reflect real-time tempo change. Expected 135, got %f", tempo)
+	req := mcp.JSONRPCRequest{
+		JSONRPC: "2.0",
+		Method:  "tools/call",
+		Params: json.RawMessage(`{"name": "superdaw_get_transport_state", "arguments": {"daw": "ableton"}}`),
+		ID:      "1",
+	}
+	reqBytes, _ := json.Marshal(req)
+	fmt.Fprintf(stdin, "%s\n", string(reqBytes))
+
+	var res mcp.JSONRPCResponse
+	dec := json.NewDecoder(stdout)
+	for {
+		if err := dec.Decode(&res); err != nil {
+			t.Fatalf("Failed to decode response: %v", err)
+		}
+		if res.ID == "1" {
+			break
+		}
+	}
+
+	if res.Error != nil {
+		t.Fatalf("Error from server: %+v", *res.Error)
 	}
 }

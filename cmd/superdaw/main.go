@@ -347,8 +347,21 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		return err.Error()
 	}
 
+	// Dynamic-schema (DSL) tools: any superdaw_dsl_* name maps to bridge command
+	// "dsl_<rest>" and dispatches through the connected DAW's extension channel.
+	// The driver's own confirmation string is returned VERBATIM (REAPER: "Dispatched
+	// to REAPER Bridge: <cmd>", Ableton: "Sent to Ableton Live") — the integration
+	// tests assert on those exact strings, so do not wrap or replace them.
+	// (Before this existed, DSL calls fell through to a silent "Success" no-op.)
+	if strings.HasPrefix(name, "superdaw_dsl_") {
+		res, err := driver.ExecuteCustomCommand(strings.TrimPrefix(name, "superdaw_"), args)
+		if err != nil {
+			return err.Error()
+		}
+		return res
+	}
+
 	var result interface{}
-	result = "Success"
 	switch name {
 	case "superdaw_set_mixer":
 		id, _ := args["track_id"].(string)
@@ -509,6 +522,11 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		result = link.GetStatus()
 	case "superdaw_link_status":
 		result = link.GetStatus()
+	default:
+		// Fail honest: an unrecognized tool must never silently report success.
+		// The pre-fix fallback `result = "Success"` hid exactly this gap (the
+		// unimplemented superdaw_dsl_track_create returned fake success for weeks).
+		result = fmt.Sprintf("Unknown tool: %s", name)
 	}
 	return result
 }

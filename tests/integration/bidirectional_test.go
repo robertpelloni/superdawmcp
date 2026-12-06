@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 	"strings"
@@ -14,6 +16,10 @@ import (
 
 func TestIntegration_BidirectionalSync(t *testing.T) {
 	binPath := "./superdaw-bidirectional-test"
+	if runtime.GOOS == "windows" {
+		// Windows exec requires a .exe name (go build -o keeps the exact name)
+		binPath += ".exe"
+	}
 	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("Failed to build: %v\nOutput: %s", err, string(out))
@@ -24,7 +30,7 @@ func TestIntegration_BidirectionalSync(t *testing.T) {
 	go mockDAW.Start()
 	defer mockDAW.Stop()
 
-	cmd := exec.Command(binPath)
+	cmd := exec.Command(func() string { a, _ := filepath.Abs(binPath); return a }())
 	stdin, _ := cmd.StdinPipe()
 	stdout, _ := cmd.StdoutPipe()
 	cmd.Start()
