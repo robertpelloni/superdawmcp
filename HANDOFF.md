@@ -63,3 +63,11 @@ This session advanced the SuperDAW-MCP ecosystem through **v3.7.0** to **v3.26.0
 
 ### Advisory (not addressed, pre-existing)
 `cmd/superdaw/main.go` pi-lens: gorm `GetSessionByRoom` N+1 inside JSON marshal loops; two `range`-variable mutex locks (Go 1.22+ semantics make them per-iteration — sound but confusing).
+
+### 2026-12-06 session additions (v3.27.0)
+- **IPv6 stall class**: Node prefers IPv6 on broken-IPv6 networks while curl falls back to IPv4 — npm/node hangs look like "registry down" but `curl` says 200. Fix: `NODE_OPTIONS=--dns-result-order=ipv4first` (persisted user-level on this workstation).
+- **Test-as-spec**: a test referencing tools that exist nowhere in src is a spec for unimplemented work — implement the spec, don't delete the test (the `superdaw_dsl_*` case).
+- **Integration ≠ done until the consumer runs**: the jules-branch mobile integration shipped with duplicated imports and stayed invisible for two cycles because mobile could never install. Always build/run the consumer of an integration before declaring it complete.
+- **Fallback "Success" is a silent failure**: the default case now returns "Unknown tool: X"; never let a dispatch default claim success.
+- **Type-augment over casts**: when a stale toolchain misreads a dependency's d.ts (proven with minimal probes), a declaration merge (see `mobile/src/types/slider-augment.d.ts`) fixes it today and self-heals on a future TS — casts never do.
+- **Version strings live in VERSION.md only** — this release's commits carried invented "v1.2.x" labels; the CHANGELOG v3.27.0 entry documents the correction.

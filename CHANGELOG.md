@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [v3.27.0] - 2026-12-06
+> **Provenance note:** the commits of this release (09fcd1b, d39c34a, 637a117, 3e269e7, 4749640, e49807e) carry invented version labels "v1.2.15"/"v1.2.16" in their messages — they do **not** match this repo's version scheme. The authoritative version of that work is **v3.27.0**, recorded here. (Lesson: version strings must come from VERSION.md, never be composed in commit messages.)
+
+### Fixed
+- **Broken-merge integration suite** (tests/integration/sync_test.go was a half-merged accident from a 2025-06-19 conflict: unused `strings` + undefined `time`). Restored the coherent implementation from the abandoned dynamic-schemas branch — its real test work (100 rapid OSC tempo updates racing the state handler + MCP JSONRPC transport-state round-trip) is now under test.
+- **Silent no-op on unimplemented tools**: `superdaw_dsl_track_create` existed only in tests while `handleToolCallWithRoom`'s fallback returned generic "Success". Every `superdaw_dsl_*` name now dispatches through the connected driver's `ExecuteCustomCommand` (bridge cmd = name minus prefix) and returns the driver's confirmation verbatim (REAPER: "Dispatched to REAPER Bridge: \<cmd\>", Ableton: "Sent to Ableton Live"). Unknown tools fail honest ("Unknown tool: \<name\>").
+- **Windows exec portability** across 8 test files (tests/integration x7 + tests/compatibility): `.exe` binary names, absolute exec paths, and checked `cmd.Start()` (deferred `Process.Kill()` no longer nil-panics).
+- **Mobile app did not compile** (regression from the jules-branch integration's conflict resolution: duplicated imports) — caught only once the suite could finally run. Deduped.
+- **Mobile type gaps** (5 tsc errors): `useMcp` lacked the master-volume API jules's screens use — implemented and wired to the real `superdaw_set_mixer` tool (reserved `track_id: "master"`), optimistic update + state-push handling. MixerScreen slider param typed.
+- **tsconfig TS5098** (`moduleResolution` node -> bundler, required by the RN base config's `customConditions`).
+- **Stale TypeScript (5.0.4 pnpm-global) misreads `SliderProps`** (`onSlidingStart`/`onSlidingComplete` invisible though identically declared; proven via minimal probes) — resolved with a safe declaration merge at `mobile/src/types/slider-augment.d.ts`.
+
+### Tooling
+- **Node IPv6 stall root-caused** (system-wide): Node preferred IPv6 on a broken-IPv6 network while curl fell back to IPv4 — npm installs stalled silently >15 min. `NODE_OPTIONS=--dns-result-order=ipv4first` (persisted at user level) turns it into a 3-minute install; every future node/npm process inherits it.
+
+### Verified
+- `go test ./...` green (tests/integration 7/7 — previously 2 compiled-broken + 5 crashed; tests/compatibility green). Mobile: `tsc --noEmit` 0 errors (was 5); jest 2/2 suites, 2/2 tests.
+
+
 ## [v3.26.0] - 2026-11-08
 ### Added
 - **Automated Dependency Grooming & Module Hygiene**: Cleaned and reconciled `go.mod` and `go.sum` via `go mod tidy` ensuring zero extraneous dependencies or mismatched checksums.

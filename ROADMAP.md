@@ -55,3 +55,9 @@
 - [ ] **Native CGO VST3 Deep-Scanning Bridge**: Direct `libvst3` dynamic loading (`dlopen`/`LoadLibrary`) for direct parameter queries without host DAW bridging.
 - [ ] **Multi-User Realtime Collaborative Studios**: Operational WebRTC / WebSocket room synchronization for distributed jam sessions and shared parameter locking.
 - [ ] **Expanded Mobile Remote**: Touch-screen clip launching grid and mixer fader banks in React Native.
+
+## v3.27.0+ — Dynamic-schema (DSL) tool direction (2026-12-06)
+The `superdaw_dsl_*` dispatch implemented in v3.27.0 is the foundation for the long-planned **dynamic tool schema** layer: tools whose surface is defined per-DAW (or per-Lua-bridge extension) instead of hardcoded in `handleToolCallWithRoom`. Next structural steps when the window opens:
+- Enumerate each driver's bridge capabilities and expose them as MCP tool schemas at connect time (the integration tests already assert the dispatch strings — extend them to schema round-trips).
+- Replace the flat `switch name` with a registry built from driver manifests; keep the honest-unknown-tool default as the safety net.
+- Mobile: the master-volume path (`superdaw_set_mixer` / `track_id:"master"`) is the template for wiring every mixer channel the bridge exposes.
