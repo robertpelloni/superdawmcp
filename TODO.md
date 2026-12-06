@@ -47,3 +47,7 @@
 - [x] Multi-User Studio Jam Parameter Sync Hub & Realtime Collab Engine (v3.25.0)
 - [x] Automated Dependency Grooming & Module Hygiene Sync (v3.26.0)
 - [ ] Distributed multi-instance session clustering
+
+## 2026-12-06 (sanitization pass — commit 637a117)
+- [ ] **Mobile suite validation (jest + tsc)** — the jules-5372408556252106821 integration added `mobile/__tests__/Mcp.test.tsx` + `__mocks__/react-native-tcp-socket.js`. `npm install` in `mobile/` stalled >15 min with no registry progress (network/registry issue on this host, not a code issue) and was left un-run. Run `npm install && npx jest && npx tsc --noEmit` in `mobile/` when the registry is reachable. Go suite (integration 7/7 + compatibility) verified green around this integration.
+- [x] Integrate unique commit from `origin/dynamic-schemas-submodules-…` (f739378 → cherry-picked as `637a117`: App.tsx Mixer/Plugins routes; everything else already on main). Branch fully integrated.
