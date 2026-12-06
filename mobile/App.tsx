@@ -4,8 +4,6 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import HomeScreen from "./src/screens/HomeScreen";
 import MixerScreen from "./src/screens/MixerScreen";
 import PluginScreen from "./src/screens/PluginScreen";
-import PluginScreen from "./src/screens/PluginScreen";
-import MixerScreen from "./src/screens/MixerScreen";
 
 type RootStackParamList = {
 	Home: undefined;

@@ -14,6 +14,8 @@ export interface UseMcpReturn {
 	setTempo: (bpm: number) => Promise<void>;
 	togglePlay: () => Promise<void>;
 	setPluginParam: (pluginName: string, paramName: string, value: number) => Promise<void>;
+	masterVolume: number;
+	setMasterVolume: (volume: number) => Promise<void>;
 }
 
 export function useMcp(): UseMcpReturn {
@@ -22,6 +24,7 @@ export function useMcp(): UseMcpReturn {
 	const [error, setError] = useState<string | null>(null);
 	const [tempo, setTempoState] = useState(145);
 	const [playing, setPlaying] = useState(false);
+	const [masterVolume, setMasterVolumeState] = useState(1);
 
 
 	useEffect(() => {
@@ -31,6 +34,9 @@ export function useMcp(): UseMcpReturn {
 			}
 			if (state.bpm !== undefined) {
 				setTempoState(state.bpm);
+			}
+			if (state.masterVolume !== undefined) {
+				setMasterVolumeState(state.masterVolume);
 			}
 		};
 		return () => {
@@ -115,6 +121,19 @@ export function useMcp(): UseMcpReturn {
 		[],
 	);
 
+	// Master volume rides the backend's real superdaw_set_mixer tool with the
+	// reserved "master" track id (the Go handler routes it to the DAW master
+	// fader). Optimistic local update first — the gateway round-trip confirms.
+	const setMasterVolume = useCallback(async (volume: number) => {
+		setMasterVolumeState(volume);
+		if (!TcpGateway.connected) return;
+		await TcpGateway.sendRequest("superdaw_set_mixer", {
+			daw: "ableton",
+			track_id: "master",
+			volume,
+		});
+	}, []);
+
 	return {
 		connected,
 		connecting,
@@ -128,5 +147,7 @@ export function useMcp(): UseMcpReturn {
 		setTempo,
 		togglePlay,
 		setPluginParam,
+		masterVolume,
+		setMasterVolume,
 	};
 }
