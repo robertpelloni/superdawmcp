@@ -41,3 +41,25 @@ This session advanced the SuperDAW-MCP ecosystem through **v3.7.0** to **v3.26.0
 1. **Desktop Tray Applet**: Implement native system tray menu bar applet (e.g. via `getlantern/systray` or platform-native wrapper) triggering background minimize and `/api/quit`.
 2. **Dynamic CGO `libvst3` Loader**: Provide optional CGO build tag to dynamically scan and host `.vst3` plugins on machines with Steinberg SDK headers installed.
 3. **Multi-User Collaboration Rooms**: Expand `pkg/engine/collab.go` with WebSocket room IDs for shared multi-producer sessions.
+
+---
+
+## 2026-12-06 — Broken-merge repair + DSL dispatch implementation (commit `09fcd1b`)
+
+### What was broken (three defects in one area)
+1. **`tests/integration/sync_test.go` half-merged** (2025-06-19 conflict never resolved): unused `strings` + undefined `time` — the file didn't compile. Restored the coherent 66-line version from the abandoned `dynamic-schemas-submodules-…` branch (their first test + `mock_daw.go` harness), which exercises their real work: 100 rapid OSC tempo updates racing the state handler + MCP JSONRPC transport-state round-trip.
+2. **`superdaw_dsl_track_create` existed only in tests** — `handleToolCallWithRoom`'s fallback `result = "Success"` silently swallowed it (the silent-failure class). Now every `superdaw_dsl_*` name dispatches through the connected driver's `ExecuteCustomCommand` (bridge cmd = name minus `superdaw_` prefix) and returns the driver's confirmation **verbatim** (`reaper.go:312` "Dispatched to REAPER Bridge: <cmd>", `ableton.go:211` "Sent to Ableton Live" — the exact strings the tests assert). Unknown tools now return `"Unknown tool: <name>"` instead of fake success.
+3. **Windows exec portability** in 8 test files (`tests/integration` x7 + `tests/compatibility`): `go build -o` keeps the exact name (no `.exe`), and `exec.LookPath` cannot resolve `./` relative paths on Windows — every test crashed on start; several panicked on nil `cmd.Process` (unchecked `cmd.Start`). All `binPath` sites append `.exe` on Windows and exec via `filepath.Abs`.
+
+### Results
+- `tests/integration` **7/7 PASS** (was 2 compiled-broken + 5 crashed)
+- `tests/compatibility` **1/1 PASS** (same Windows class)
+- Full `go test ./...` green. Build requires `CGO_ENABLED=0` on this Windows host (toolchain lacks cgo output parsers — toolchain gap, not a code issue).
+
+### Standing lessons
+- A default `"Success"` for unhandled dispatch hides missing features for months — **fail honest**.
+- A test referencing tools that exist nowhere in src is a **spec for unimplemented work** — implement the spec, don't delete the test.
+- Windows Go tests: `.exe` names + absolute exec paths; always check `cmd.Start()` before `defer cmd.Process.Kill()`.
+
+### Advisory (not addressed, pre-existing)
+`cmd/superdaw/main.go` pi-lens: gorm `GetSessionByRoom` N+1 inside JSON marshal loops; two `range`-variable mutex locks (Go 1.22+ semantics make them per-iteration — sound but confusing).
