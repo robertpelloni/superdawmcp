@@ -49,5 +49,5 @@
 - [ ] Distributed multi-instance session clustering
 
 ## 2026-12-06 (sanitization pass — commit 637a117)
-- [ ] **Mobile suite validation (jest + tsc)** — the jules-5372408556252106821 integration added `mobile/__tests__/Mcp.test.tsx` + `__mocks__/react-native-tcp-socket.js`. `npm install` in `mobile/` stalled >15 min with no registry progress (network/registry issue on this host, not a code issue) and was left un-run. Run `npm install && npx jest && npx tsc --noEmit` in `mobile/` when the registry is reachable. Go suite (integration 7/7 + compatibility) verified green around this integration.
+- [x] **Mobile suite validation (jest + tsc)** — CLOSED 2026-12-06 (`4749640`). Root cause of the "registry stall" was Node IPv6 preference on broken IPv6 (`NODE_OPTIONS=--dns-result-order=ipv4first`, persisted user-level). Suite ran and caught 3 layers of bugs (my duplicate-import regression in App.tsx, missing master-volume feature in useMcp now wired to `superdaw_set_mixer`, stale-TS Slider type-read fixed via declaration merge). Verified: tsc 0 errors, jest 2/2 suites + 2/2 tests.
 - [x] Integrate unique commit from `origin/dynamic-schemas-submodules-…` (f739378 → cherry-picked as `637a117`: App.tsx Mixer/Plugins routes; everything else already on main). Branch fully integrated.
