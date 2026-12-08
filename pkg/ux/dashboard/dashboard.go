@@ -6,6 +6,7 @@ import (
 	"html"
 	"net/http"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -92,6 +93,10 @@ func StartDashboard(port int, scanner *vst.Scanner) (*DashboardState, *http.Serv
 		var req InternalCommand
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if strings.TrimSpace(req.Name) == "" {
+			http.Error(w, "missing tool name", http.StatusBadRequest)
 			return
 		}
 		if req.RoomID == "" { req.RoomID = "default" }
@@ -202,6 +207,17 @@ func StartDashboard(port int, scanner *vst.Scanner) (*DashboardState, *http.Serv
 				</body>
 			</html>
 		`, safeRoomID)
+	})
+
+	// Unknown /api/* routes must return a clear 404 JSON instead of falling
+	// through to the catch-all "/" handler below (which serves the HTML dashboard
+	// for any path). Without this, an API client hitting a typo'd endpoint got a
+	// 200 + HTML page rather than a machine-readable error. More-specific handlers
+	// (/api/call, /api/plugins, /api/quit) still win in the ServeMux.
+	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unknown API route", "path": r.URL.Path})
 	})
 
 	// Unified Dashboard Homepage

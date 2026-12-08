@@ -1,6 +1,7 @@
 # SuperDAW-MCP ROADMAP
 
-## Current Milestone (v3.29.0 - Active)
+## Current Milestone (v3.30.0 - Active)
+- [x] **Real-Browser Dashboard QA Harness + API Error-Semantics Fixes (v3.30.0)**: Added `scripts/cdp_dashboard_audit.mjs` (Edge CDP :9222 → localhost:8081, Runtime/Log/Network/Page telemetry over all routes + interactive tools + API probes). Audit found + fixed 2 bugs: empty-tool-name accepted (`/api/call` now 400s), unknown `/api/*` returned 200+HTML (now 404 JSON via `/api/` ServeMux handler).
 - [x] **Full MCP Tool Contract Coverage (v3.29.0)**: Built `cmd/superdaw/tools_exhaustive_test.go` (recording-stub DAWDriver driving all 34 tools through the real dispatch path). Fixed 6 advertised-but-unimplemented tools that returned `"Unknown tool"` (wired to reasoning sidecar, studio session, preset translator, `Scanner.DeepScan`) and 6 silent nil/no-op returns (`patch/unpatch_audio`, `set_mixer`, `write_midi`, `transport_control`, `delete_clip`). **34/34 tools now return real payloads.**
 - [x] **Tempo Ramp Race Fix (v3.28.0)**: Rewrote `LinkBridge.RampTempo` for wall-clock interpolation + exact final target; made `TestLinkBridge_TempoBoundsAndRamping` deterministic (polling). `pkg/engine` + `pkg/vst` green.
 - [x] **Go Telemetry Hang Root-Cause & Persistence (v3.28.0)**: Diagnosed go-command post-completion hang to Go 1.27 telemetry; `GOTELEMETRY=off` persisted via `setx`.

@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## [v3.30.0] - 2026-12-07
+### Added
+- **Real-browser dashboard QA harness** (`scripts/cdp_dashboard_audit.mjs`): drives the live Microsoft Edge over the DevTools Protocol (port 9222) against the locally-served Master Studio Console (`:8081`). Attaches Runtime / Log / Network / Page telemetry, navigates every route (`/`, `/remote`, `/obs`), invokes the page's interactive JS tools as a user would (`refreshPlugins`, `syncTransport`, `callMcp`, `generateEuclidean`, `playNote`, `createTrack`, …), probes the `/api/*` endpoints with valid + edge inputs, and reports every console error, uncaught exception, failed request, 4xx/5xx, and CSP/CORS block. Opens one fresh audit tab (never disturbs existing tabs), skips destructive `quitSuperDAW`, labels mutating payloads `[QA-AUDIT-TEST]`.
+
+### Fixed (found by the browser audit)
+- **`/api/call` accepted an empty tool name** — `POST {}` queued `command:""` and returned `200`. Now rejects with `400 missing tool name` (`strings.TrimSpace(req.Name) == ""` guard).
+- **Unknown `/api/*` routes returned `200` + HTML** — the catch-all `"/"` handler served the dashboard for any `/api/` typo, so API clients got a 200 HTML page instead of a machine-readable error. Added a `/api/` ServeMux handler returning `404 {"error":"unknown API route","path":...}`; the more-specific `/api/call|plugins|quit` handlers still win.
+
+### Verified
+- Browser audit: all 3 routes render (no blank screens / error text), 25+ interactive tools run with **zero JS exceptions / console errors / network failures / CORS-CSP blocks**, WebSocket `/ws` connects, `/api/quit` graceful shutdown works. After fixes: valid → `200`, empty/malformed → `400`, unknown route → `404 JSON`. The remaining 4xx in the audit output are the intended responses to deliberate invalid inputs.
+
+### Note
+- **Cross-agent Muse.ai audit N/A for this repo**: the open Edge tabs belong to other projects (LiquidGov, unitedbeats.net, generic muse.ai threads); no SuperDAW-relevant Muse thread exists. Per the directive's own guardrails ("avoid unrelated threads / do not pollute an unrelated conversation"), no automated prompts were dispatched into them. The local CDP audit is the authoritative QA for SuperDAW.
+
+
 ## [v3.29.0] - 2026-12-07
 ### Fixed — MCP tool contract (all 34 tools now return real payloads)
 An exhaustive dispatch test (`cmd/superdaw/tools_exhaustive_test.go`, a recording-stub `DAWDriver` driving every registered tool through the real `handleToolCallWithRoom` path) surfaced two classes of client-facing bugs and fixed both:

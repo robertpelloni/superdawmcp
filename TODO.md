@@ -51,6 +51,10 @@
 - [ ] Make `go test ./...` full-tree enumeration robust (third_party submodule / tests recursion currently stalls before compile)
 - [ ] Dual-Agent Edge CDP `:9222` + Muse.ai site/tool/cloud audit with multi-model (Gemini/ChatGPT) consensus
 
+## 2026-12-07 (autonomous execution cycle — v3.30.0)
+- [x] **Real-browser dashboard QA (Edge CDP)** — added `scripts/cdp_dashboard_audit.mjs` (drives live Edge :9222 against localhost:8081; Runtime/Log/Network/Page telemetry over `/`, `/remote`, `/obs` + 25 interactive tools + `/api/*` edge-input probes). All routes render clean, zero JS exceptions / console errors / network failures / CORS-CSP blocks, WebSocket connects, `/api/quit` graceful shutdown OK.
+- [x] **2 API bugs found + fixed** — (1) `POST /api/call {}` accepted empty tool name → now `400 missing tool name`; (2) unknown `/api/*` returned 200+HTML via the `/` catch-all → now `404 JSON` via a `/api/` ServeMux handler.
+
 ## 2026-12-07 (autonomous execution cycle — v3.29.0)
 - [x] **Full MCP tool contract coverage** — built `cmd/superdaw/tools_exhaustive_test.go` (recording-stub `DAWDriver` driving all 34 tools through the real dispatch path). Found + fixed: (a) 6 advertised-but-unimplemented tools returned `"Unknown tool"` (`translate_preset`, `analyze_project`, `get_suggestions`, `session_join`, `session_sync`, `vst_deep_scan`) — wired to their existing backends (reasoning sidecar, studio session, preset translator, `Scanner.DeepScan`); (b) 6 silent nil/no-op returns (`patch/unpatch_audio`, `set_mixer`, `write_midi`, `transport_control`, `delete_clip`) — now return confirmations. **34/34 tools return real payloads.**
 - [x] **Go build-cache corruption diagnosed** — stdlib "not in std" errors after SIGKILL'd builds; workaround `GOCACHE=/tmp/gocache-fresh` (documented in MEMORY.md).
