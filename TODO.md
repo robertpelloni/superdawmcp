@@ -51,6 +51,10 @@
 - [ ] Make `go test ./...` full-tree enumeration robust (third_party submodule / tests recursion currently stalls before compile)
 - [ ] Dual-Agent Edge CDP `:9222` + Muse.ai site/tool/cloud audit with multi-model (Gemini/ChatGPT) consensus
 
+## 2026-12-07 (autonomous execution cycle — v3.29.0)
+- [x] **Full MCP tool contract coverage** — built `cmd/superdaw/tools_exhaustive_test.go` (recording-stub `DAWDriver` driving all 34 tools through the real dispatch path). Found + fixed: (a) 6 advertised-but-unimplemented tools returned `"Unknown tool"` (`translate_preset`, `analyze_project`, `get_suggestions`, `session_join`, `session_sync`, `vst_deep_scan`) — wired to their existing backends (reasoning sidecar, studio session, preset translator, `Scanner.DeepScan`); (b) 6 silent nil/no-op returns (`patch/unpatch_audio`, `set_mixer`, `write_midi`, `transport_control`, `delete_clip`) — now return confirmations. **34/34 tools return real payloads.**
+- [x] **Go build-cache corruption diagnosed** — stdlib "not in std" errors after SIGKILL'd builds; workaround `GOCACHE=/tmp/gocache-fresh` (documented in MEMORY.md).
+
 ## 2026-12-07 (autonomous execution cycle — v3.28.0)
 - [x] **Tempo ramp race fix** — `TestLinkBridge_TempoBoundsAndRamping` was flaky (137.6 vs ~140.0): `RampTempo` used fixed `time.Sleep` steps that drift under Windows ~15ms timer granularity and raced a fixed test sleep. Rewrote ramp for wall-clock interpolation + exact target; test now polls with a deadline. `pkg/engine` + `pkg/vst` green.
 - [x] **Go telemetry post-completion hang root-caused** — `go build`/`test`/`list` hung after finishing (exit=124 with fresh output) due to Go 1.27 telemetry holding the process open. `GOTELEMETRY=off` fixes it; persisted via `setx GOTELEMETRY off`. (Mirrors the Node IPv6 fix.)

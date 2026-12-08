@@ -367,7 +367,9 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		id, _ := args["track_id"].(string)
 		vol, _ := args["volume"].(float64)
 		driver.SetTrackVolume(id, float32(vol))
-		if p, ok := args["pan"].(float64); ok { driver.SetTrackPan(id, float32(p)) }
+		panVal := 0.0
+		if p, ok := args["pan"].(float64); ok { driver.SetTrackPan(id, float32(p)); panVal = p }
+		result = fmt.Sprintf("Set track %s volume=%v pan=%v", id, vol, panVal)
 	case "superdaw_set_instrument":
 		id, _ := args["track_id"].(string); inst, _ := args["instrument"].(string)
 		driver.SetTrackInstrument(id, inst)
@@ -382,6 +384,7 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		var notes []daw.MIDINote
 		json.Unmarshal(notesJSON, &notes)
 		driver.WriteMIDIClip(id, clipIdx, notes)
+		result = fmt.Sprintf("Wrote %d notes to clip %d on track %s", len(notes), clipIdx, id)
 	case "superdaw_create_track":
 		n, _ := args["name"].(string); t, _ := args["type"].(string)
 		driver.CreateTrack(n, t)
@@ -403,6 +406,7 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		msg := "Transport: Play"
 		if !p { msg = "Transport: Stop" }
 		dash.AddEvent(roomID, msg)
+		result = fmt.Sprintf("%s @ %.2f BPM", msg, b)
 	case "superdaw_get_tracks":
 		tracks, _ := driver.GetTracks()
 		result = tracks
@@ -420,6 +424,7 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		id, _ := args["track_id"].(string)
 		idx, _ := args["clip_idx"].(float64)
 		driver.DeleteClip(id, int(idx))
+		result = fmt.Sprintf("Deleted clip %d on track %s", int(idx), id)
 	case "superdaw_list_plugins":
 		result = scanner.ListPlugins()
 	case "superdaw_get_plugin_params":
@@ -495,10 +500,12 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		srcDaw, _ := args["source_daw"].(string); srcTrack, _ := args["source_track"].(string); dstDaw, _ := args["dest_daw"].(string); dstTrack, _ := args["dest_track"].(string)
 		router.Patch(srcDaw, srcTrack, dstDaw, dstTrack); dash.AddPatch(roomID, dashboard.AudioPatch{SourceDAW: srcDaw, SourceTrack: srcTrack, DestDAW: dstDaw, DestTrack: dstTrack})
 		dash.AddEvent(roomID, fmt.Sprintf("Patched %s:%s to %s:%s", srcDaw, srcTrack, dstDaw, dstTrack))
+		result = fmt.Sprintf("Patched %s:%s to %s:%s", srcDaw, srcTrack, dstDaw, dstTrack)
 	case "superdaw_unpatch_audio":
 		srcDaw, _ := args["source_daw"].(string); srcTrack, _ := args["source_track"].(string); dstDaw, _ := args["dest_daw"].(string); dstTrack, _ := args["dest_track"].(string)
 		router.Unpatch(srcDaw, srcTrack, dstDaw, dstTrack); dash.RemovePatch(roomID, dashboard.AudioPatch{SourceDAW: srcDaw, SourceTrack: srcTrack, DestDAW: dstDaw, DestTrack: dstTrack})
 		dash.AddEvent(roomID, fmt.Sprintf("Unpatched %s:%s", srcDaw, srcTrack))
+		result = fmt.Sprintf("Unpatched %s:%s", srcDaw, srcTrack)
 	case "superdaw_import_generative":
 		prompt, _ := args["prompt"].(string)
 		target, _ := args["target_daw"].(string)
@@ -522,6 +529,42 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		result = link.GetStatus()
 	case "superdaw_link_status":
 		result = link.GetStatus()
+
+	// --- v3.29.0: wire advertised-but-unimplemented tools to their real backends.
+	// These six names were present in the MCP manifest but had no switch case, so
+	// every call fell through to `default` and returned "Unknown tool" — a
+	// manifest/dispatcher mismatch that broke the advertised client contract. Each
+	// now dispatches to its existing engine/vst backend (reasoning sidecar, studio
+	// session, preset translator, scanner.DeepScan).
+	case "superdaw_translate_preset":
+		presetJSON, _ := args["preset_json"].(string); targetFormat, _ := args["target_format"].(string)
+		var src vst.Preset
+		if err := json.Unmarshal([]byte(presetJSON), &src); err != nil {
+			result = fmt.Sprintf("Invalid preset_json: %v", err)
+		} else if translated, terr := vst.TranslatePreset(src, targetFormat); terr != nil {
+			result = fmt.Sprintf("Translate error: %v", terr)
+		} else {
+			result = translated.DumpJSON()
+		}
+	case "superdaw_analyze_project":
+		stateDump, _ := args["state_dump"].(string)
+		result = engine.GlobalReasoningSidecar.AnalyzeProjectState(stateDump)
+	case "superdaw_get_suggestions":
+		result = engine.GlobalReasoningSidecar.GetSuggestions()
+	case "superdaw_session_join":
+		userID, _ := args["user_id"].(string); uname, _ := args["name"].(string)
+		role, _ := args["role"].(string); if role == "" { role = "member" }
+		engine.GlobalStudioSession.Join(userID, uname, role)
+		result = fmt.Sprintf("User %s joined session %s as %s", uname, engine.GlobalStudioSession.SessionID, role)
+	case "superdaw_session_sync":
+		result = string(engine.GlobalStudioSession.GetSessionDump())
+	case "superdaw_vst_deep_scan":
+		pluginName, _ := args["plugin_name"].(string)
+		if meta, derr := scanner.DeepScan(pluginName); derr != nil {
+			result = fmt.Sprintf("Deep scan error: %v", derr)
+		} else {
+			result = meta
+		}
 	default:
 		// Fail honest: an unrecognized tool must never silently report success.
 		// The pre-fix fallback `result = "Success"` hid exactly this gap (the

@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [v3.29.0] - 2026-12-07
+### Fixed — MCP tool contract (all 34 tools now return real payloads)
+An exhaustive dispatch test (`cmd/superdaw/tools_exhaustive_test.go`, a recording-stub `DAWDriver` driving every registered tool through the real `handleToolCallWithRoom` path) surfaced two classes of client-facing bugs and fixed both:
+
+- **6 advertised-but-unimplemented tools returned `"Unknown tool"`** — the manifest advertised `superdaw_translate_preset`, `superdaw_analyze_project`, `superdaw_get_suggestions`, `superdaw_session_join`, `superdaw_session_sync`, `superdaw_vst_deep_scan`, but the dispatch switch had **no case** for them, so every call fell through to `default` → `"Unknown tool"`. All six have real backends that were never wired; each now dispatches to one:
+  - `translate_preset` → `vst.TranslatePreset` (+ JSON validation of `preset_json`)
+  - `analyze_project` → `engine.GlobalReasoningSidecar.AnalyzeProjectState`
+  - `get_suggestions` → `engine.GlobalReasoningSidecar.GetSuggestions`
+  - `session_join` → `engine.GlobalStudioSession.Join`
+  - `session_sync` → `engine.GlobalStudioSession.GetSessionDump`
+  - `vst_deep_scan` → `vst.Scanner.DeepScan`
+- **6 tools returned `nil` (silent no-ops)**: `patch_audio`, `unpatch_audio`, `set_mixer`, `write_midi`, `transport_control`, `delete_clip` dispatched to the driver/router but never set `result`. Each now returns a confirmation payload matching its siblings (e.g. `"Transport: Stop @ 120.00 BPM"`, `"Wrote 3 notes to clip 0 on track t1"`).
+
+### Verified
+- Exhaustive test: **34/34 tools return non-nil payloads** (`UNWIRED=0`), no panics, no duplicate registrations. `pkg/engine` + `pkg/vst` green. `go build ./cmd/superdaw` → `bin/superdaw-mcp.exe` clean.
+
+### Tooling
+- Encountered a **corrupted Go build cache** (stdlib reported "not in std" after earlier SIGKILL'd builds clobbered cache writes). Workaround: run go commands with a clean `GOCACHE` (e.g. `GOCACHE=/tmp/gocache-fresh`). Added to MEMORY.md alongside the telemetry note.
+
+
 ## [v3.28.0] - 2026-12-07
 ### Fixed
 - **Tempo ramp race (real failing test)**: `TestLinkBridge_TempoBoundsAndRamping` (`pkg/engine/link_test.go`) intermittently failed (read 137.6 vs ~140.0) because `LinkBridge.RampTempo` drove its transition with 10 fixed `time.Sleep(stepDuration)` calls whose effective duration balloons under Windows ~15ms timer granularity, while the test raced it with a single fixed `time.Sleep(75ms)`. Rewrote `RampTempo` to interpolate against **real elapsed wall-clock time** (5ms ticker) and to **always set the exact target** on completion; rewrote the test to **poll with a 500ms deadline** instead of a fixed sleep. Ramp + full `pkg/engine`, `pkg/vst` suites now green and deterministic.

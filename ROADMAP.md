@@ -1,6 +1,7 @@
 # SuperDAW-MCP ROADMAP
 
-## Current Milestone (v3.28.0 - Active)
+## Current Milestone (v3.29.0 - Active)
+- [x] **Full MCP Tool Contract Coverage (v3.29.0)**: Built `cmd/superdaw/tools_exhaustive_test.go` (recording-stub DAWDriver driving all 34 tools through the real dispatch path). Fixed 6 advertised-but-unimplemented tools that returned `"Unknown tool"` (wired to reasoning sidecar, studio session, preset translator, `Scanner.DeepScan`) and 6 silent nil/no-op returns (`patch/unpatch_audio`, `set_mixer`, `write_midi`, `transport_control`, `delete_clip`). **34/34 tools now return real payloads.**
 - [x] **Tempo Ramp Race Fix (v3.28.0)**: Rewrote `LinkBridge.RampTempo` for wall-clock interpolation + exact final target; made `TestLinkBridge_TempoBoundsAndRamping` deterministic (polling). `pkg/engine` + `pkg/vst` green.
 - [x] **Go Telemetry Hang Root-Cause & Persistence (v3.28.0)**: Diagnosed go-command post-completion hang to Go 1.27 telemetry; `GOTELEMETRY=off` persisted via `setx`.
 - [x] **Repo Sanitization & Nondestructive Cleanup (v3.28.0)**: Archived 9 `.bak-2026-12-03` snapshots to `archive/`, tracked utility scripts + VST cache fixture + mobile `package-lock.json` + `.hypernexus` marker + `dawpilot-mcp` stub. Branch reconciliation verified (4 feature branches all merged; no progress lost).
