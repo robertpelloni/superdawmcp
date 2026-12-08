@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [v3.34.0] - 2026-12-08
+### Added — MCP tool-contract regression tests (`pkg/mcp`, was untested)
+- `pkg/mcp/protocol_test.go`: validates the client-facing tool manifest — 34 tools, no duplicate names, `superdaw_` prefix, non-empty descriptions, `type:object` schemas, every `required` field declared in `properties`, every property typed. This guards the historical schema-drift bug class (duplicate tool / inconsistent required fields) that dispatch tests in `cmd/superdaw` can't catch. Also round-trips the JSON-RPC request/response envelopes (stable wire format + opaque `params` passthrough). Both tests PASS; manifest is currently healthy (no schema bugs found).
+
 ## [v3.33.0] - 2026-12-08
 ### Fixed — Logic-driver OSC state handler silently dropped updates + OSC coercion consolidated
 - **`pkg/daw/logic.go` `/superdaw/state/{playing,tempo}` bug**: the handlers used strict single-type asserts (`v.(int32)` / `v.(float32)`) that **silently dropped the state update** whenever the OSC decoder surfaced a different numeric width (int vs int32, float64 vs float32), and the playing handler ignored a real `bool` entirely. Same bug class previously fixed in `ableton.go`. Now both drivers coerce across all numeric widths.
