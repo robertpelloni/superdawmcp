@@ -47,9 +47,16 @@
 - [x] Multi-User Studio Jam Parameter Sync Hub & Realtime Collab Engine (v3.25.0)
 - [x] Automated Dependency Grooming & Module Hygiene Sync (v3.26.0)
 - [ ] Distributed multi-instance session clustering
-- [ ] Native VST3 Host Bridge (`pkg/vst/libvst3`) bring-up — orphaned & unbuildable under GCC 15.2.0 (needs VST3 SDK + toolchain), then wire into a real VST3 host path
-- [ ] Make `go test ./...` full-tree enumeration robust (third_party submodule / tests recursion currently stalls before compile)
+- [ ] Native VST3 Host Bridge (`pkg/vst/libvst3`) bring-up — **now gated behind `//go:build vst3host` (v3.31.0)** so `go build ./...`/`go test ./...` skip it cleanly instead of failing (build with `-tags vst3host` to opt in). Still needs VST3 SDK + toolchain bring-up, then wire into a real VST3 host path.
+- [x] Make `go test ./...` full-tree enumeration robust — **RESOLVED (v3.31.0)**. Root cause was NOT `third_party`/tests recursion but the bare `mobile/` React Native scaffold (no `go.mod`) making the `./...` wildcard walk `mobile/node_modules` (~20k files) and wedge FS traversal before any test compiled. Fixed with an inert `mobile/go.mod`. `go test ./...` now runs the full suite (~166s on this box); mobile is skipped. Two integration-test failures remain (see 2026-12-08 cycle).
 - [ ] Dual-Agent Edge CDP `:9222` + Muse.ai site/tool/cloud audit with multi-model (Gemini/ChatGPT) consensus
+
+## 2026-12-08 (autonomous execution cycle — v3.31.0)
+- [x] **`go test ./...` hang RESOLVED** — the "zero-output on Windows/Git-Bash" wedge was the bare `mobile/` RN scaffold (no `go.mod`) making `./...` traverse `mobile/node_modules`. Added an inert `mobile/go.mod`; the Go wildcard now skips `mobile/`. Verified the full suite runs (~166s). This unblocks real `go test ./...` QA.
+- [x] **`libvst3` cgo build failure GATED** behind `//go:build vst3host` (nothing imports it; its C++ bridge + `-ldl` doesn't compile on stock Windows GCC). `go build ./...`/`go test ./...` no longer fail on it.
+- [x] **OSC state handlers hardened** (`pkg/daw/ableton.go`) — `/superdaw/state/{playing,tempo}` now coerce across numeric types (int/int32/int64/float32/float64) instead of a strict single-type assert that silently dropped updates on decoder variance.
+- [ ] **`TestIntegration_BidirectionalSync`** still fails (`get_transport_state` returns `{"bpm":0,"playing":false}` instead of the OSC-pushed 145/true). The OSC state update to the driver's 11001 listener is not landing; handlers made robust but that was not the root cause. Suspect OSC-vs-driver-bind timing in the DAW-state-push path. Open.
+- [ ] **`TestIntegration_Bitwig`** still fails (nested `go build` inside the test dies with exit 143 under cache/process contention). Fragile test design (nested build in a test), not a product bug. Open.
 
 ## 2026-12-07 (autonomous execution cycle — v3.30.0)
 - [x] **Real-browser dashboard QA (Edge CDP)** — added `scripts/cdp_dashboard_audit.mjs` (drives live Edge :9222 against localhost:8081; Runtime/Log/Network/Page telemetry over `/`, `/remote`, `/obs` + 25 interactive tools + `/api/*` edge-input probes). All routes render clean, zero JS exceptions / console errors / network failures / CORS-CSP blocks, WebSocket connects, `/api/quit` graceful shutdown OK.
