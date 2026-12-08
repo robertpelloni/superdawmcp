@@ -1,0 +1,142 @@
+{
+ "title": "SuperDAW Psytrance 128",
+ "bpm": 148,
+ "bars": 128,
+ "beats": 512,
+ "ppq": 480,
+ "source": "build_psytrance_surge.py pattern generators",
+ "tracks": [
+  {
+   "name": "Kick",
+   "role": "Kick",
+   "instrument": "drum-808",
+   "note_count": 512,
+   "pitches": [
+    36
+   ],
+   "volume": 0.85,
+   "pan": 0.0
+  },
+  {
+   "name": "HiHats",
+   "role": "HiHats",
+   "instrument": "drum-808",
+   "note_count": 2048,
+   "pitches": [
+    42
+   ],
+   "volume": 0.7,
+   "pan": 0.3
+  },
+  {
+   "name": "Snare",
+   "role": "Snare",
+   "instrument": "drum-808",
+   "note_count": 256,
+   "pitches": [
+    38
+   ],
+   "volume": 0.75,
+   "pan": -0.2
+  },
+  {
+   "name": "Psy Bass",
+   "role": "bass",
+   "instrument": "surge:bass",
+   "note_count": 1024,
+   "pitches": [
+    33
+   ],
+   "volume": 0.8,
+   "pan": 0.0
+  },
+  {
+   "name": "Lead",
+   "role": "lead",
+   "instrument": "surge:lead",
+   "note_count": 1024,
+   "pitches": [
+    57,
+    60,
+    62,
+    65,
+    69,
+    70,
+    74
+   ],
+   "volume": 0.6,
+   "pan": 0.2
+  },
+  {
+   "name": "Pad",
+   "role": "pad",
+   "instrument": "surge:pad",
+   "note_count": 384,
+   "pitches": [
+    45,
+    50,
+    53,
+    57,
+    59,
+    62,
+    65,
+    69
+   ],
+   "volume": 0.5,
+   "pan": -0.3
+  },
+  {
+   "name": "Arp",
+   "role": "arp",
+   "instrument": "surge:arp",
+   "note_count": 4096,
+   "pitches": [
+    57,
+    62,
+    69,
+    77
+   ],
+   "volume": 0.55,
+   "pan": 0.4
+  },
+  {
+   "name": "Riser",
+   "role": "riser",
+   "instrument": "surge:lead",
+   "note_count": 256,
+   "pitches": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87
+   ],
+   "volume": 0.4,
+   "pan": 0.0
+  }
+ ],
+ "total_notes": 9600
+}

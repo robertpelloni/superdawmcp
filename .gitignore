@@ -16,7 +16,11 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
-superdaw
+# Ignore a stray built `superdaw` binary at repo root ONLY (anchored with /).
+# The old bare `superdaw` rule was over-broad: it matched the `cmd/superdaw/`
+# source DIRECTORY and silently gitignored every new file in it (tests included).
+/superdaw
+/superdaw.exe
 
 # Build & Dependency Artifacts
 **/node_modules/

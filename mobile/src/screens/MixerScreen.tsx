@@ -50,7 +50,7 @@ export default function MixerScreen(): React.JSX.Element {
 						maximumValue={1}
 						value={t.volume}
 						disabled={!connected}
-						onSlidingComplete={(v) => handleVolumeChange(t.id, v)}
+						onSlidingComplete={(v: number) => handleVolumeChange(t.id, v)}
 					/>
 				</View>
 			))}

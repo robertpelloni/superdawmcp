@@ -3,6 +3,7 @@ package compatibility
 import (
 	"os"
 	"os/exec"
+	"runtime"
 	"testing"
 	"time"
 
@@ -11,6 +12,9 @@ import (
 
 func TestDAWCompatibility(t *testing.T) {
 	binPath := "./superdaw-compatibility-test"
+	if runtime.GOOS == "windows" {
+		binPath += ".exe" // Windows exec requires a .exe name
+	}
 	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("Failed to build server: %v\nOutput: %s", err, string(out))

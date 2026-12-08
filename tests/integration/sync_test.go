@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -13,6 +15,11 @@ import (
 
 func TestIntegration_StateSync(t *testing.T) {
 	binPath := "./superdaw-sync-test"
+	if runtime.GOOS == "windows" {
+		// go build names the output with .exe on Windows, and exec.LookPath
+		// cannot resolve a "./" relative path — use an absolute one.
+		binPath = "superdaw-sync-test.exe"
+	}
 	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("Failed to build: %v\nOutput: %s", err, string(out))
@@ -23,7 +30,8 @@ func TestIntegration_StateSync(t *testing.T) {
 	go mockDAW.Start()
 	defer mockDAW.Stop()
 
-	cmd := exec.Command(binPath)
+	absBin, _ := filepath.Abs(binPath)
+	cmd := exec.Command(absBin)
 	stdin, _ := cmd.StdinPipe()
 	stdout, _ := cmd.StdoutPipe()
 	if err := cmd.Start(); err != nil {

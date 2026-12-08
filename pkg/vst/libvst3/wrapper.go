@@ -1,3 +1,10 @@
+//go:build vst3host
+
+// The native VST3 host bridge is gated behind the `vst3host` build tag: it is
+// an orphaned cgo binding (nothing imports it) whose C++ bridge (bridge.cpp +
+// -ldl) does not compile under the stock Windows GCC toolchain. Gating it keeps
+// `go build ./...` / `go test ./...` green while preserving the source for a
+// future VST3-SDK bring-up. Build explicitly with: go build -tags vst3host ./pkg/vst/libvst3
 package libvst3
 
 /*

@@ -7,6 +7,9 @@ import PluginScreen from "./src/screens/PluginScreen";
 
 type RootStackParamList = {
 	Home: undefined;
+	// "Plugin" is main's original route name (nothing navigates to it any more,
+	// but deep links / muscle memory may) — kept alongside jules's "Plugins".
+	Plugin: undefined;
 	Mixer: undefined;
 	Plugins: undefined;
 };
@@ -21,6 +24,11 @@ export default function App(): React.JSX.Element {
 					name="Home"
 					component={HomeScreen}
 					options={{ title: "SuperDAW Remote" }}
+				/>
+				<Stack.Screen
+					name="Plugin"
+					component={PluginScreen}
+					options={{ title: "VST3 Touch Inspector" }}
 				/>
 				<Stack.Screen
 					name="Mixer"

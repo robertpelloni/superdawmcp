@@ -3,21 +3,57 @@ package dashboard
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/gorilla/websocket"
+	"html"
 	"net/http"
+	"os"
+	"strings"
 	"sync"
+	"time"
+
+	"github.com/gorilla/websocket"
+	"github.com/robertpelloni/superdaw-mcp/pkg/vst"
 )
 
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool { return true },
 }
 
+type ChatMessage struct {
+	Sender    string `json:"sender"`
+	Text      string `json:"text"`
+	Timestamp int64  `json:"timestamp"`
+}
+
+type RoomEvent struct {
+	Text      string `json:"text"`
+	Timestamp int64  `json:"timestamp"`
+}
+
+type ClientPresence struct {
+	ID          string `json:"id"`
+	ActiveTrack string `json:"active_track"`
+}
+
+// RoomData holds only the serializable state of a room
+type RoomData struct {
+	ID       string              `json:"id"`
+	DAWs     map[string]DAWState `json:"daws"`
+	Patches  []AudioPatch        `json:"patches"`
+	Jobs     []interface{}       `json:"jobs"`
+	Messages []ChatMessage       `json:"messages"`
+	Events   []RoomEvent         `json:"events"`
+}
+
+// RoomState holds the state and connected clients for a specific collaborative session
+type RoomState struct {
+	RoomData
+	Presences map[*websocket.Conn]*ClientPresence `json:"-"`
+	mu       sync.RWMutex
+}
+
 type DashboardState struct {
-	DAWs    map[string]DAWState `json:"daws"`
-	Patches []AudioPatch        `json:"patches"`
-	Jobs    []interface{}       `json:"jobs"`
-	mu      sync.RWMutex
-	clients map[*websocket.Conn]bool
+	rooms map[string]*RoomState
+	mu    sync.RWMutex
 }
 
 type DAWState struct {
@@ -35,56 +71,127 @@ type AudioPatch struct {
 }
 
 type InternalCommand struct {
+	RoomID    string                 `json:"room_id"`
 	Name      string                 `json:"name"`
 	Arguments map[string]interface{} `json:"arguments"`
 }
 
-var CommandBus = make(chan InternalCommand, 32)
+var CommandBus = make(chan InternalCommand, 64)
 
-func StartDashboard(port int) (*DashboardState, *http.ServeMux) {
+// StartDashboard initiates the web dashboard server, websocket hub, and REST endpoints
+func StartDashboard(port int, scanner *vst.Scanner) (*DashboardState, *http.ServeMux) {
 	state := &DashboardState{
-		DAWs:    make(map[string]DAWState),
-		Patches: []AudioPatch{},
-		clients: make(map[*websocket.Conn]bool),
+		rooms: make(map[string]*RoomState),
 	}
+	// Create default room
+	state.getOrCreateRoom("default")
 
 	mux := http.NewServeMux()
 
+	// Asynchronous MCP command bus trigger
 	mux.HandleFunc("/api/call", func(w http.ResponseWriter, r *http.Request) {
 		var req InternalCommand
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
+		if strings.TrimSpace(req.Name) == "" {
+			http.Error(w, "missing tool name", http.StatusBadRequest)
+			return
+		}
+		if req.RoomID == "" { req.RoomID = "default" }
 		CommandBus <- req
 		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(map[string]string{"status": "queued", "command": req.Name})
 	})
 
+	// Synchronous VST plugin & parameter query endpoint
+	mux.HandleFunc("/api/plugins", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if scanner == nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{"plugins": []string{}})
+			return
+		}
+
+		pluginName := r.URL.Query().Get("name")
+		deep := r.URL.Query().Get("deep") == "true"
+
+		if pluginName != "" {
+			if deep {
+				meta, err := scanner.DeepScan(pluginName)
+				if err != nil {
+					http.Error(w, err.Error(), http.StatusNotFound)
+					return
+				}
+				json.NewEncoder(w).Encode(meta)
+				return
+			}
+
+			meta, ok := scanner.GetPluginMetadata(pluginName)
+			if !ok {
+				http.Error(w, "Plugin not found", http.StatusNotFound)
+				return
+			}
+			json.NewEncoder(w).Encode(meta)
+			return
+		}
+
+		// Return all plugins
+		all := scanner.GetAllPlugins()
+		json.NewEncoder(w).Encode(all)
+	})
+
+	// Graceful shutdown / Quit endpoint for tray and dashboard control
+	mux.HandleFunc("/api/quit", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{
+			"status":  "shutting_down",
+			"message": "SuperDAW core servers shutting down gracefully.",
+		})
+		go func() {
+			time.Sleep(200 * time.Millisecond)
+			os.Exit(0)
+		}()
+	})
+
+	// WebSocket handler for real-time telemetry
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+		roomID := r.URL.Query().Get("room")
+		if roomID == "" { roomID = "default" }
+
 		conn, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			return
 		}
-		state.mu.Lock()
-		state.clients[conn] = true
-		state.mu.Unlock()
-		state.broadcast()
+		room := state.getOrCreateRoom(roomID)
+		room.mu.Lock()
+		room.Presences[conn] = &ClientPresence{ID: fmt.Sprintf("%p", conn)}
+		room.mu.Unlock()
+		room.broadcast()
 	})
 
+	// OBS Overlay Subview
 	mux.HandleFunc("/obs", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `
+		roomID := r.URL.Query().Get("room")
+		if roomID == "" { roomID = "default" }
+		safeRoomID := html.EscapeString(roomID)
+		fmt.Fprintf(w, `
+			<!DOCTYPE html>
 			<html>
 				<head>
+					<meta charset="utf-8">
+					<title>SuperDAW OBS Overlay</title>
 					<style>
-						body { font-family: sans-serif; color: #fff; background: transparent; padding: 10px; font-weight: bold; text-shadow: 2px 2px 4px #000; }
-						.obs-stat { font-size: 24px; color: #00ff88; }
-						.obs-badge { background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 8px; margin: 5px 0; border-left: 5px solid #00bcd4; }
+						body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #fff; background: transparent; padding: 12px; font-weight: bold; text-shadow: 2px 2px 4px #000; margin: 0; }
+						.obs-stat { font-size: 26px; color: #00ff88; margin-left: 8px; }
+						.obs-badge { background: rgba(18,18,18,0.85); padding: 8px 14px; border-radius: 8px; margin: 6px 0; border-left: 5px solid #00bcd4; display: inline-flex; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
 					</style>
 				</head>
 				<body>
 					<div id="stats"></div>
 					<script>
-						const ws = new WebSocket('ws://' + window.location.host + '/ws');
+						const roomID = '%s';
+						const ws = new WebSocket('ws://' + window.location.host + '/ws?room=' + roomID);
 						ws.onmessage = (event) => {
 							const state = JSON.parse(event.data);
 							let html = '';
@@ -94,150 +201,28 @@ func StartDashboard(port int) (*DashboardState, *http.ServeMux) {
 									html += '<div class="obs-badge">DAW: ' + name.toUpperCase() + ' <span class="obs-stat">' + d.bpm.toFixed(1) + ' BPM</span></div>';
 								}
 							}
-							document.getElementById('stats').innerHTML = html;
+							document.getElementById('stats').innerHTML = html || '<div class="obs-badge" style="border-left-color: #666; color: #aaa;">DAW Transport Standby</div>';
 						};
 					</script>
 				</body>
 			</html>
-		`)
+		`, safeRoomID)
 	})
 
+	// Unknown /api/* routes must return a clear 404 JSON instead of falling
+	// through to the catch-all "/" handler below (which serves the HTML dashboard
+	// for any path). Without this, an API client hitting a typo'd endpoint got a
+	// 200 + HTML page rather than a machine-readable error. More-specific handlers
+	// (/api/call, /api/plugins, /api/quit) still win in the ServeMux.
+	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unknown API route", "path": r.URL.Path})
+	})
+
+	// Unified Dashboard Homepage
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `
-			<html>
-				<head>
-					<title>SuperDAW Dashboard v3.2</title>
-					<style>
-						body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: #e0e0e0; padding: 20px; }
-						.card { background: #1e1e1e; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-						h1 { color: #00ff88; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px rgba(0,255,136,0.3); }
-						h2 { color: #00bcd4; border-bottom: 1px solid #333; padding-bottom: 10px; font-weight: 300; }
-						pre { background: #080808; padding: 15px; border-radius: 8px; border-left: 4px solid #00ff88; overflow: auto; font-family: 'Consolas', monospace; }
-						.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 25px; }
-						.patch-item { background: #252525; padding: 10px; margin: 5px 0; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
-						.patch-arrow { color: #00ff88; font-weight: bold; }
-						.badge { background: #333; padding: 4px 10px; border-radius: 10px; font-size: 0.85em; color: #fff; cursor: help; border: 1px solid #555; }
-						.badge:hover { background: #00ff88; color: #000; }
-						.tooltip { position: relative; display: inline-block; cursor: help; }
-						.tooltip .tooltiptext { visibility: hidden; width: 220px; background-color: #333; color: #fff; text-align: center; border-radius: 6px; padding: 8px; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -110px; opacity: 0; transition: opacity 0.3s; font-size: 0.8em; font-weight: normal; border: 1px solid #555; box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
-						.tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
-						#timeline { width: 100%%; height: 300px; background: #000; margin-top: 20px; border: 1px solid #444; position: relative; overflow-x: auto; }
-						#blueprint { width: 100%%; height: 200px; background: #1a1a1a; border: 1px dashed #444; margin-top: 10px; display: flex; align-items: center; justify-content: center; font-family: monospace; color: #00ff88; }
-						.track-lane { height: 40px; border-bottom: 1px solid #222; display: flex; align-items: center; white-space: nowrap; }
-						.clip-block { position: absolute; background: #00bcd4; height: 30px; border-radius: 4px; border: 1px solid #fff; font-size: 10px; color: #000; padding: 2px; overflow: hidden; }
-						.keyboard { display: flex; justify-content: center; margin-top: 20px; }
-						.key { width: 40px; height: 120px; border: 1px solid #000; background: white; cursor: pointer; }
-						.key.black { background: black; height: 80px; width: 30px; margin-left: -15px; margin-right: -15px; z-index: 2; }
-						.key:active { background: #00ff88; }
-						.feature-list { list-style: none; padding: 0; }
-						.feature-list li { margin: 10px 0; padding: 10px; background: #222; border-radius: 6px; border-left: 4px solid #00bcd4; display: flex; align-items: center; justify-content: space-between; }
-						.feature-title { font-weight: bold; color: #fff; }
-					</style>
-				</head>
-				<body>
-					<div style="display: flex; justify-content: space-between; align-items: center;">
-						<h1><span class="tooltip">SuperDAW Orchestrator<span class="tooltiptext">Global Model Context Protocol Gateway unifying all DAWs</span></span></h1>
-						<div>
-							<span class="badge tooltip">WebSocket Connected<span class="tooltiptext">Streaming live telemetry at 30fps</span></span>
-							<span class="badge tooltip">MCP v3.2<span class="tooltiptext">Latest API schema loaded</span></span>
-						</div>
-					</div>
-
-					<div class="grid">
-						<div class="card">
-							<h2>
-								<span class="tooltip">Active DAWs<span class="tooltiptext">DAWs currently synchronized via driver agents</span></span>
-							</h2>
-							<pre id="daws">Waiting for telemetry...</pre>
-						</div>
-						<div class="card">
-							<h2>
-								<span class="tooltip">Jack / ReRoute Audio Patches<span class="tooltiptext">Universal hardware routing configurations mapping stems cross-DAW</span></span>
-							</h2>
-							<div id="patches"></div>
-						</div>
-					</div>
-
-					<div class="card">
-						<h2>
-							<span class="tooltip">Global Feature Modules<span class="tooltiptext">Core orchestrator capabilities powered by AI and Submodules</span></span>
-						</h2>
-						<ul class="feature-list">
-							<li>
-								<div>
-									<span class="feature-title">Plugin Inspector (v3.1.0)</span>
-									<div style="font-size: 0.85em; color: #888; margin-top: 4px;">Deep-scans VST3 parameters via native libvst3 bridges.</div>
-								</div>
-								<span class="badge tooltip">Active<span class="tooltiptext">Waiting for superdaw_get_plugin_params</span></span>
-							</li>
-							<li>
-								<div>
-									<span class="feature-title">WebAssembly VST Runners</span>
-									<div style="font-size: 0.85em; color: #888; margin-top: 4px;">Executes Wasm DSP algorithms sandboxed in the Go daemon.</div>
-								</div>
-								<span class="badge tooltip">Active<span class="tooltiptext">Wazero host initialized</span></span>
-							</li>
-							<li>
-								<div>
-									<span class="feature-title">In-DAW LLM Reasoning Sidecar</span>
-									<div style="font-size: 0.85em; color: #888; margin-top: 4px;">Continuously analyzes active project states to suggest mix/arrangement adjustments.</div>
-								</div>
-								<span class="badge tooltip">Active<span class="tooltiptext">Background loop evaluating JSON dumps</span></span>
-							</li>
-							<li>
-								<div>
-									<span class="feature-title">Universal Preset Translator</span>
-									<div style="font-size: 0.85em; color: #888; margin-top: 4px;">Heuristically maps complex synth parameters across incompatible plugins (e.g. Serum to Vital).</div>
-								</div>
-								<span class="badge tooltip">Active<span class="tooltiptext">Ready for superdaw_translate_preset</span></span>
-							</li>
-							<li>
-								<div>
-									<span class="feature-title">Multi-User Studio Sessions</span>
-									<div style="font-size: 0.85em; color: #888; margin-top: 4px;">TCP synchronized state loops for collaborative remote editing.</div>
-								</div>
-								<span class="badge tooltip">Active<span class="tooltiptext">TCP Gateway port 12002 open</span></span>
-							</li>
-							<li>
-								<div>
-									<span class="feature-title">GPU-Accelerated FFT Inspector</span>
-									<div style="font-size: 0.85em; color: #888; margin-top: 4px;">High-frequency telemetry stream driving raw WebGL audio magnitudes.</div>
-								</div>
-								<span class="badge tooltip">Active<span class="tooltiptext">Streaming real-time arrays over WS</span></span>
-							</li>
-						</ul>
-					</div>
-
-					<div class="card">
-						<h2>
-							<span class="tooltip">Generative AI Blueprint<span class="tooltiptext">AI prompt-to-stem rendering timeline map</span></span>
-						</h2>
-						<div id="blueprint">No AI prompt processing currently active. Waiting for superdaw_import_generated_stems...</div>
-					</div>
-
-					<script>
-						const ws = new WebSocket('ws://' + window.location.host + '/ws');
-						ws.onmessage = (event) => {
-							const state = JSON.parse(event.data);
-							document.getElementById('daws').textContent = JSON.stringify(state.daws, null, 2);
-
-							let patchesHtml = '';
-							if(state.patches && state.patches.length > 0) {
-								state.patches.forEach(p => {
-									patchesHtml += `+"`"+`<div class="patch-item">
-										<span><span class="badge">${p.source_daw}</span> ${p.source_track}</span>
-										<span class="patch-arrow">>></span>
-										<span><span class="badge">${p.dest_daw}</span> ${p.dest_track}</span>
-									</div>`+"`"+`;
-								});
-							} else {
-								patchesHtml = '<p style="color: #666;">No active audio cross-routing.</p>';
-							}
-							document.getElementById('patches').innerHTML = patchesHtml;
-						};
-					</script>
-				</body>
-			</html>`)
+		renderUnifiedDashboard(w)
 	})
 
 	server := &http.Server{
@@ -248,74 +233,163 @@ func StartDashboard(port int) (*DashboardState, *http.ServeMux) {
 	return state, mux
 }
 
-func (s *DashboardState) UpdateDAW(name string, playing bool, bpm float64) {
+func (s *DashboardState) getOrCreateRoom(id string) *RoomState {
 	s.mu.Lock()
-	state := s.DAWs[name]
+	defer s.mu.Unlock()
+	if room, ok := s.rooms[id]; ok {
+		return room
+	}
+	room := &RoomState{
+		RoomData: RoomData{
+			ID:       id,
+			DAWs:     make(map[string]DAWState),
+			Patches:  []AudioPatch{},
+			Messages: []ChatMessage{},
+			Events:   []RoomEvent{},
+		},
+		Presences: make(map[*websocket.Conn]*ClientPresence),
+	}
+	s.rooms[id] = room
+	return room
+}
+
+func (r *RoomState) AddMessage(sender, text string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.Messages = append(r.Messages, ChatMessage{
+		Sender:    sender,
+		Text:      text,
+		Timestamp: time.Now().Unix(),
+	})
+	if len(r.Messages) > 50 {
+		r.Messages = r.Messages[1:]
+	}
+}
+
+func (r *RoomState) AddEvent(text string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.Events = append(r.Events, RoomEvent{
+		Text:      text,
+		Timestamp: time.Now().Unix(),
+	})
+	if len(r.Events) > 50 {
+		r.Events = r.Events[1:]
+	}
+}
+
+// Global update methods that default to "default" room or can be updated to take roomID
+func (s *DashboardState) UpdateDAW(roomID string, name string, playing bool, bpm float64) {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.mu.Lock()
+	state := room.DAWs[name]
 	state.Name = name
 	state.IsPlaying = playing
 	state.BPM = bpm
-	s.DAWs[name] = state
-	s.mu.Unlock()
-	s.broadcast()
+	room.DAWs[name] = state
+	room.mu.Unlock()
+	room.broadcast()
 }
 
-func (s *DashboardState) UpdateJobs(jobs []interface{}) {
-	s.mu.Lock()
-	s.Jobs = jobs
-	s.mu.Unlock()
-	s.broadcast()
+func (s *DashboardState) UpdateJobs(roomID string, jobs []interface{}) {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.mu.Lock()
+	room.Jobs = jobs
+	room.mu.Unlock()
+	room.broadcast()
 }
 
-func (s *DashboardState) GetState() DashboardState {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return *s
+func (s *DashboardState) GetState(roomID string) RoomData {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.mu.RLock()
+	defer room.mu.RUnlock()
+	return room.RoomData
 }
 
-func (s *DashboardState) SetState(state DashboardState) {
-	s.mu.Lock()
-	s.DAWs = state.DAWs
-	s.Patches = state.Patches
-	s.mu.Unlock()
-	s.broadcast()
+func (s *DashboardState) SetState(roomID string, state RoomData) {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.mu.Lock()
+	room.RoomData = state
+	room.mu.Unlock()
+	room.broadcast()
 }
 
-func (s *DashboardState) UpdateArrangement(name string, arrangement string) {
-	s.mu.Lock()
-	state := s.DAWs[name]
+func (s *DashboardState) UpdateArrangement(roomID string, name string, arrangement string) {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.mu.Lock()
+	state := room.DAWs[name]
 	state.Arrangement = arrangement
-	s.DAWs[name] = state
-	s.mu.Unlock()
-	s.broadcast()
+	room.DAWs[name] = state
+	room.mu.Unlock()
+	room.broadcast()
 }
 
-func (s *DashboardState) RemovePatch(p AudioPatch) {
-	s.mu.Lock()
+func (s *DashboardState) RemovePatch(roomID string, p AudioPatch) {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.mu.Lock()
 	newPatches := []AudioPatch{}
-	for _, patch := range s.Patches {
+	for _, patch := range room.Patches {
 		if patch.SourceDAW == p.SourceDAW && patch.SourceTrack == p.SourceTrack &&
 			patch.DestDAW == p.DestDAW && patch.DestTrack == p.DestTrack {
 			continue
 		}
 		newPatches = append(newPatches, patch)
 	}
-	s.Patches = newPatches
-	s.mu.Unlock()
-	s.broadcast()
+	room.Patches = newPatches
+	room.mu.Unlock()
+	room.broadcast()
 }
 
-func (s *DashboardState) AddPatch(p AudioPatch) {
-	s.mu.Lock()
-	s.Patches = append(s.Patches, p)
-	s.mu.Unlock()
-	s.broadcast()
+func (s *DashboardState) AddPatch(roomID string, p AudioPatch) {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.mu.Lock()
+	room.Patches = append(room.Patches, p)
+	room.mu.Unlock()
+	room.broadcast()
 }
 
-func (s *DashboardState) broadcast() {
-	s.mu.RLock()
-	data, _ := json.Marshal(s)
-	for conn := range s.clients {
+func (s *DashboardState) AddEvent(roomID string, text string) {
+	if roomID == "" { roomID = "default" }
+	room := s.getOrCreateRoom(roomID)
+	room.AddEvent(text)
+	room.broadcast()
+}
+
+func (r *RoomState) broadcast() {
+	r.mu.RLock()
+
+	presences := make([]*ClientPresence, 0, len(r.Presences))
+	for _, p := range r.Presences {
+		presences = append(presences, p)
+	}
+
+	msg := struct {
+		RoomData
+		UserCount int               `json:"user_count"`
+		Presences []*ClientPresence `json:"presences"`
+	}{
+		RoomData: r.RoomData,
+		UserCount: len(r.Presences),
+		Presences: presences,
+	}
+
+	data, _ := json.Marshal(msg)
+
+	// Copy connections to avoid holding lock during I/O
+	conns := make([]*websocket.Conn, 0, len(r.Presences))
+	for conn := range r.Presences {
+		conns = append(conns, conn)
+	}
+	r.mu.RUnlock()
+
+	for _, conn := range conns {
 		conn.WriteMessage(websocket.TextMessage, data)
 	}
-	s.mu.RUnlock()
 }
