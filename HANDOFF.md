@@ -1,4 +1,34 @@
-# Session Handoff - v3.26.0
+# Session Handoff — v3.28.0 (2026-12-07)
+
+## TL;DR for successor models
+Repo is clean and green. `VERSION.md` = **3.28.0** (single source of truth — never invent version strings in commits). This cycle: fixed a **real flaky test** (tempo ramp race), **root-caused the intermittent Go-command hang** (Go telemetry), and completed **repo sanitization** (archived backups, tracked loose assets, verified all 4 feature branches fully merged). Build: `go build ./cmd/superdaw` → `bin/superdaw-mcp.exe` (12.8 MB) clean.
+
+## What happened this cycle (non-obvious learnings)
+1. **Tempo ramp race** — `TestLinkBridge_TempoBoundsAndRamping` failed intermittently (got 137.6, wanted ~140.0). Cause: `LinkBridge.RampTempo` (`pkg/engine/link.go`) drove its transition with 10 fixed `time.Sleep(stepDuration)` calls; under Windows ~15ms timer granularity the "50ms" ramp overruns, and the test raced it with one fixed `time.Sleep(75ms)`. **Fix**: ramp now interpolates against real elapsed wall-clock time (5ms ticker) and always lands on the exact target; test polls with a 500ms deadline. `pkg/engine` + `pkg/vst` green.
+2. **Go-command post-completion hang** — `go build`/`go test`/`go list` intermittently returned `exit=124` **after finishing their work** (fresh binaries / `ok` output on disk) because **Go 1.27's telemetry goroutine holds the process/pipe open** in git-bash. Fix: `GOTELEMETRY=off`. Persisted via `setx GOTELEMETRY off` (user level). **`go env -w GOTELEMETRY` is rejected** ("cannot be modified") — the env var / `setx` is the only lever. **Lesson: before assuming a code hang, check whether the go command's real output already landed.** This mirrors the earlier Node IPv6 fix (`NODE_OPTIONS=--dns-result-order=ipv4first`).
+3. **`pkg/vst/libvst3` is orphaned & unbuildable** — the experimental native VST3 host binding (cgo `bridge.cpp` + `wrapper.go`, `#cgo LDFLAGS: -ldl`) fails under GCC 15.2.0 (`cgo: cannot parse gcc output ... as ELF/Mach-O/PE/XCOFF`; `-ldl` is Linux-only). **Nothing imports it** (`cmd/superdaw`, `pkg/daw`, `pkg/vst/*.go` all clean) so the shipped binary is unaffected. Do **not** gate the product build on it; it's a tracked future bring-up (needs VST3 SDK + compatible toolchain).
+4. **`go test ./...` full-tree enumeration stalls** — matching `./...` recurses into `third_party/` submodules / `tests/` and hangs before compiling (empty output). **Verify real source with `go test ./pkg/...`** (green) and compiled test binaries (`go test -c`, then run the binary — exits cleanly).
+
+## Environment gotchas (this Windows box)
+- Go toolchain: `GOTELEMETRY=off` (persisted). Without it go commands hang after completing.
+- Build/test real source via `go build ./pkg/... ./cmd/...` and `go test ./pkg/...`; avoid bare `./...` until enumeration is fixed.
+- The `go`/`go env`/`go list` shell-pipe hold is telemetry, not a code bug — output/binary freshness tells you the work is done.
+
+## Current repo state
+- `VERSION.md` = 3.28.0. Build clean. `pkg/engine` + `pkg/vst` tests green.
+- Working tree clean; `.bak-2026-12-03` snapshots archived under `archive/bak-2026-12-03/` (path-encoded names).
+- Feature branches (`dynamic-schemas-submodules-…`, `feat-v3.2.0-…`, `jules-5372…`, `v3.1.0-mobile-…`) all fully merged into main (0 unique commits at risk).
+- Edge CDP `:9222` is live with a Muse.ai chat tab (`Chat — Bobbi`, thread `f49f1da3-2909-47a3-9630-ef5592463cbb`) — available for the planned dual-agent site/tool/cloud audit + multi-model consensus work.
+
+## Next steps (in priority order)
+1. **Native VST3 host bridge (`pkg/vst/libvst3`) bring-up** — needs VST3 SDK + a cgo-compatible toolchain; then wire into a real VST3 host path (currently the plugin scanner is metadata-only).
+2. **`go test ./...` enumeration** — make full-tree test discovery robust across `third_party/` submodules + `tests/`.
+3. **Dual-Agent Edge CDP `:9222` + Muse.ai audit** — full route + console + network + functional sweep of the dashboard (serve `pkg/ux/dashboard` locally, it's a local-first tool), plus multi-model (Gemini/ChatGPT) consensus via the open Muse.ai thread.
+4. **Distributed multi-instance session clustering** (long-horizon TODO).
+
+---
+
+# Session Handoff - v3.26.0 (prior)
 
 ## Summary of Work
 This session advanced the SuperDAW-MCP ecosystem through **v3.7.0** to **v3.26.0**, implementing a unified responsive Master Studio Console, bidirectional mathematical curve conversions (Logarithmic, Decibel, S-Curve, Linear) and step snapping, parameter modulation routing with bipolar depth scaling, Master Console and Mobile Remote preset state snapshot banks with continuous parameter morphing, desktop system tray status controller (`scripts/superdaw_tray.py`), studio health diagnostics, a Universal Link Synchronization Studio Clock engine, tactile touch parameter nudge controls in the React Native mobile remote, VST3 parameter polarity/smoothing metadata with precision individual parameter reset controls (`↺` and fader double-click), native React Native mobile snapshot banks and continuous morphing, dynamic transfer response curve sparkline canvases, defensive VST3 parameter locking safeguards paired with atomic batch parameter updates, custom parameter semantic tagging with a high-speed Favorites filter, a comprehensive Macro Parameter Modulation Link & Mapping Matrix connecting macro sound design triggers to dynamically weighted parameter targets, a VST3 Parameter MIDI Continuous Controller (CC) Mapping Engine with automatic conflict resolution, a VST3 Parameter History Stack & Undo/Redo Engine, a VST3 Parameter Direct Randomizer & Mutate Engine, a Multi-User Studio Jam Parameter Sync Hub (`pkg/engine/collab.go`) with Last-Write-Wins (LWW) conflict resolution and live peer status badges in both Master Console and Mobile Remote, and automated dependency grooming with module hygiene and multi-package test suite re-verification.

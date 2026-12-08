@@ -1,6 +1,14 @@
 # SuperDAW-MCP ROADMAP
 
-## Current Milestone (v3.26.0 - Active)
+## Current Milestone (v3.28.0 - Active)
+- [x] **Tempo Ramp Race Fix (v3.28.0)**: Rewrote `LinkBridge.RampTempo` for wall-clock interpolation + exact final target; made `TestLinkBridge_TempoBoundsAndRamping` deterministic (polling). `pkg/engine` + `pkg/vst` green.
+- [x] **Go Telemetry Hang Root-Cause & Persistence (v3.28.0)**: Diagnosed go-command post-completion hang to Go 1.27 telemetry; `GOTELEMETRY=off` persisted via `setx`.
+- [x] **Repo Sanitization & Nondestructive Cleanup (v3.28.0)**: Archived 9 `.bak-2026-12-03` snapshots to `archive/`, tracked utility scripts + VST cache fixture + mobile `package-lock.json` + `.hypernexus` marker + `dawpilot-mcp` stub. Branch reconciliation verified (4 feature branches all merged; no progress lost).
+- [ ] **Native VST3 Host Bridge (`pkg/vst/libvst3`) Bring-Up**: currently orphaned + unbuildable under GCC 15.2.0; needs VST3 SDK + compatible toolchain, then wire into a real VST3 host path.
+- [ ] **`go test ./...` enumeration**: make full-tree test enumeration robust (third_party submodule / tests recursion stall).
+- [ ] **Dual-Agent Edge CDP `:9222` + Muse.ai Site/Tool/Cloud Audit**: full route + console + network + functional sweep with multi-model consensus (Gemini/ChatGPT) via the open Muse.ai chat thread.
+
+## Recently Completed (v3.27.0 and earlier)
 - [x] **Automated Dependency Grooming & Module Hygiene**: Cleaned and reconciled `go.mod` and `go.sum` via `go mod tidy` ensuring zero extraneous dependencies or mismatched checksums.
 - [x] **Master Studio Console Version Governance Sync**: Bumped and aligned runtime dashboard badge in `pkg/ux/dashboard/ui.go` and `VERSION.md` to `v3.26.0 Active`.
 - [x] **Multi-User Studio Jam Parameter Sync Hub & Realtime Collab Engine (v3.25.0)**: Implemented `CollabHub` in `pkg/engine/collab.go` with peer registration, non-blocking fan-out event broadcasting, and Last-Write-Wins (LWW) timestamp conflict resolution.

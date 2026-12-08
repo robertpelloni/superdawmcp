@@ -54,8 +54,16 @@ func TestLinkBridge_TempoBoundsAndRamping(t *testing.T) {
 	rampDuration := 50 * time.Millisecond
 	bridge.RampTempo(140.0, rampDuration)
 
-	// Give goroutine time to complete
-	time.Sleep(75 * time.Millisecond)
+	// Poll for the ramp to settle instead of a single fixed sleep: on coarse-timer
+	// platforms the async ramp can exceed its nominal duration, so we give it a
+	// generous deadline and break as soon as it lands within tolerance.
+	deadline := time.Now().Add(500 * time.Millisecond)
+	for time.Now().Before(deadline) {
+		if math.Abs(bridge.GetTempo()-140.0) <= 0.5 {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 
 	finalTempo := bridge.GetTempo()
 	if math.Abs(finalTempo-140.0) > 0.5 {

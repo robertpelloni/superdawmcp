@@ -47,6 +47,14 @@
 - [x] Multi-User Studio Jam Parameter Sync Hub & Realtime Collab Engine (v3.25.0)
 - [x] Automated Dependency Grooming & Module Hygiene Sync (v3.26.0)
 - [ ] Distributed multi-instance session clustering
+- [ ] Native VST3 Host Bridge (`pkg/vst/libvst3`) bring-up — orphaned & unbuildable under GCC 15.2.0 (needs VST3 SDK + toolchain), then wire into a real VST3 host path
+- [ ] Make `go test ./...` full-tree enumeration robust (third_party submodule / tests recursion currently stalls before compile)
+- [ ] Dual-Agent Edge CDP `:9222` + Muse.ai site/tool/cloud audit with multi-model (Gemini/ChatGPT) consensus
+
+## 2026-12-07 (autonomous execution cycle — v3.28.0)
+- [x] **Tempo ramp race fix** — `TestLinkBridge_TempoBoundsAndRamping` was flaky (137.6 vs ~140.0): `RampTempo` used fixed `time.Sleep` steps that drift under Windows ~15ms timer granularity and raced a fixed test sleep. Rewrote ramp for wall-clock interpolation + exact target; test now polls with a deadline. `pkg/engine` + `pkg/vst` green.
+- [x] **Go telemetry post-completion hang root-caused** — `go build`/`test`/`list` hung after finishing (exit=124 with fresh output) due to Go 1.27 telemetry holding the process open. `GOTELEMETRY=off` fixes it; persisted via `setx GOTELEMETRY off`. (Mirrors the Node IPv6 fix.)
+- [x] **Repo sanitization** — archived 9 `.bak-2026-12-03` snapshots to `archive/`, tracked utility scripts + VST cache fixture + mobile `package-lock.json` + `.hypernexus` marker + `dawpilot-mcp` stub. Branch reconciliation: 4 feature branches all fully merged (0 unique commits at risk).
 
 ## 2026-12-06 (sanitization pass — commit 637a117)
 - [x] **Mobile suite validation (jest + tsc)** — CLOSED 2026-12-06 (`4749640`). Root cause of the "registry stall" was Node IPv6 preference on broken IPv6 (`NODE_OPTIONS=--dns-result-order=ipv4first`, persisted user-level). Suite ran and caught 3 layers of bugs (my duplicate-import regression in App.tsx, missing master-volume feature in useMcp now wired to `superdaw_set_mixer`, stale-TS Slider type-read fixed via declaration merge). Verified: tsc 0 errors, jest 2/2 suites + 2/2 tests.

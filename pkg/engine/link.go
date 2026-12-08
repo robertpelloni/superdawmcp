@@ -110,21 +110,32 @@ func (l *LinkBridge) GetTempo() float64 {
 }
 
 // RampTempo smoothly transitions BPM from current to target over the given duration.
+//
+// The ramp is interpolated against real elapsed wall-clock time (not a fixed
+// sleep count), so the transition honors `duration` even on platforms whose
+// timer granularity is coarse (e.g. Windows ~15ms). The final value is always
+// set to the exact target, so callers can rely on the target being reached once
+// the duration has elapsed regardless of ticker jitter.
 func (l *LinkBridge) RampTempo(targetBPM float64, duration time.Duration) {
 	if duration <= 0 {
 		l.SetTempo(targetBPM)
 		return
 	}
 	startBPM := l.GetTempo()
-	steps := 10
-	stepDuration := duration / time.Duration(steps)
+	stepInterval := 5 * time.Millisecond
 
 	go func() {
-		for i := 1; i <= steps; i++ {
-			time.Sleep(stepDuration)
-			alpha := float64(i) / float64(steps)
-			current := startBPM + (targetBPM-startBPM)*alpha
-			l.SetTempo(current)
+		start := time.Now()
+		ticker := time.NewTicker(stepInterval)
+		defer ticker.Stop()
+		for now := range ticker.C {
+			elapsed := now.Sub(start)
+			if elapsed >= duration {
+				l.SetTempo(targetBPM) // exact target; never drift
+				return
+			}
+			alpha := float64(elapsed) / float64(duration)
+			l.SetTempo(startBPM + (targetBPM-startBPM)*alpha)
 		}
 	}()
 }

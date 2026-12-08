@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## [v3.28.0] - 2026-12-07
+### Fixed
+- **Tempo ramp race (real failing test)**: `TestLinkBridge_TempoBoundsAndRamping` (`pkg/engine/link_test.go`) intermittently failed (read 137.6 vs ~140.0) because `LinkBridge.RampTempo` drove its transition with 10 fixed `time.Sleep(stepDuration)` calls whose effective duration balloons under Windows ~15ms timer granularity, while the test raced it with a single fixed `time.Sleep(75ms)`. Rewrote `RampTempo` to interpolate against **real elapsed wall-clock time** (5ms ticker) and to **always set the exact target** on completion; rewrote the test to **poll with a 500ms deadline** instead of a fixed sleep. Ramp + full `pkg/engine`, `pkg/vst` suites now green and deterministic.
+
+### Tooling / Ops
+- **Go toolchain post-completion hang root-caused (Go telemetry)**: `go build`/`go test`/`go list` intermittently left the shell hanging after finishing work (fresh binaries, `ok` output, but `exit=124`) — the Go 1.27 telemetry goroutine held the process/pipe open in git-bash. `GOTELEMETRY=off` makes every command exit cleanly. Persisted at the Windows user level via `setx GOTELEMETRY off` (note: `go env -w GOTELEMETRY` is rejected — "cannot be modified" — so the env var / `setx` is the only lever). Mirror of the earlier `NODE_OPTIONS=--dns-result-order=ipv4first` network fix.
+
+### Known Gaps (documented, non-blocking)
+- **`pkg/vst/libvst3` does not build on the current toolchain**: the experimental native VST3 host binding (`wrapper.go` + `bridge.cpp`, cgo `#cgo LDFLAGS: -ldl`) fails under GCC 15.2.0 (`cgo: cannot parse gcc output ... as ELF, Mach-O, PE, XCOFF object`; `-ldl` is also Linux-only). It is an **orphaned package** — nothing (`cmd/superdaw`, `pkg/daw`, `pkg/vst/*.go`) imports it, so the shipped `bin/superdaw-mcp.exe` builds and runs unaffected. Tracked for a proper VST3-SDK + toolchain bring-up.
+- **`go test ./...` package-enumeration hang**: matching `./...` recurses into `third_party/` submodules / `tests/` and stalls before compiling. Real source is verified via `go test ./pkg/...` (green) and the compiled test binaries.
+
+### Verified
+- `go test ./pkg/...` green (`pkg/engine` ok 0.49s, `pkg/vst` ok 2.75s) via both the go driver and compiled test binaries. `go build ./cmd/superdaw` -> `bin/superdaw-mcp.exe` (12.8 MB) clean.
+
+
 ## [v3.27.0] - 2026-12-06
 > **Provenance note:** the commits of this release (09fcd1b, d39c34a, 637a117, 3e269e7, 4749640, e49807e) carry invented version labels "v1.2.15"/"v1.2.16" in their messages — they do **not** match this repo's version scheme. The authoritative version of that work is **v3.27.0**, recorded here. (Lesson: version strings must come from VERSION.md, never be composed in commit messages.)
 
