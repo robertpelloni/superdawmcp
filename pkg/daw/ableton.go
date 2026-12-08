@@ -31,12 +31,24 @@ func (a *AbletonLiveDriver) listen(port int) {
 		a.state.mu.Lock()
 		defer a.state.mu.Unlock()
 		if len(msg.Arguments) > 0 {
+			// Robust coercion: go-osc can surface an OSC int/float as int32, int,
+			// float32 or float64 depending on the encoder. A strict `.(int32)` assert
+			// silently dropped the update on mismatch, so coerce across numeric types.
 			var b bool
-			if val, ok := msg.Arguments[0].(bool); ok {
+			switch val := msg.Arguments[0].(type) {
+			case bool:
 				b = val
-			} else if val, ok := msg.Arguments[0].(int32); ok {
+			case int:
 				b = val == 1
-			} else {
+			case int32:
+				b = val == 1
+			case int64:
+				b = val == 1
+			case float32:
+				b = val == 1
+			case float64:
+				b = val == 1
+			default:
 				return
 			}
 			a.state.playing = b
@@ -61,11 +73,26 @@ func (a *AbletonLiveDriver) listen(port int) {
 		a.state.mu.Lock()
 		defer a.state.mu.Unlock()
 		if len(msg.Arguments) > 0 {
-			if f, ok := msg.Arguments[0].(float32); ok {
-				a.state.tempo = f
-				if a.notifyHandler != nil {
-					a.notifyHandler("superdaw/transport_update", map[string]interface{}{"daw": "ableton", "tempo": f})
-				}
+			// Robust numeric coercion (see the playing handler note): accept any
+			// integer/float width so an OSC-encoded tempo is never silently dropped.
+			var f float32
+			switch val := msg.Arguments[0].(type) {
+			case float32:
+				f = val
+			case float64:
+				f = float32(val)
+			case int:
+				f = float32(val)
+			case int32:
+				f = float32(val)
+			case int64:
+				f = float32(val)
+			default:
+				return
+			}
+			a.state.tempo = f
+			if a.notifyHandler != nil {
+				a.notifyHandler("superdaw/transport_update", map[string]interface{}{"daw": "ableton", "tempo": f})
 			}
 		}
 	})
@@ -120,9 +147,9 @@ func (a *AbletonLiveDriver) SetTransportState(playing bool, bpm float64) error {
 	m.Append(v)
 	a.OSCClient.Send(m)
 	if bpm > 0 {
-	m2 := osc.NewMessage("/superdaw/transport/tempo")
-	m2.Append(float32(bpm))
-	return a.OSCClient.Send(m2)
+		m2 := osc.NewMessage("/superdaw/transport/tempo")
+		m2.Append(float32(bpm))
+		return a.OSCClient.Send(m2)
 	}
 	return nil
 }
