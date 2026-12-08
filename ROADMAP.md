@@ -1,13 +1,14 @@
 # SuperDAW-MCP ROADMAP
 
-## Current Milestone (v3.30.0 - Active)
+## Current Milestone (v3.32.0 - Active)
+- [x] **Full `go test ./...` Suite GREEN + 2 Integration-Test Fixes (v3.32.0)**: Root-caused the long-standing "`go test ./...` hangs with zero output" to `mobile/node_modules` traversal (fixed with an inert `mobile/go.mod`), gated the orphaned `libvst3` cgo bridge behind `//go:build vst3host`, and fixed the last two failing integration tests (`BidirectionalSync` OSC bind race, `Bitwig` nested-build SIGTERM via a shared retried `buildServerBinary`). **First fully-green run of the whole tree.**
 - [x] **Real-Browser Dashboard QA Harness + API Error-Semantics Fixes (v3.30.0)**: Added `scripts/cdp_dashboard_audit.mjs` (Edge CDP :9222 → localhost:8081, Runtime/Log/Network/Page telemetry over all routes + interactive tools + API probes). Audit found + fixed 2 bugs: empty-tool-name accepted (`/api/call` now 400s), unknown `/api/*` returned 200+HTML (now 404 JSON via `/api/` ServeMux handler).
 - [x] **Full MCP Tool Contract Coverage (v3.29.0)**: Built `cmd/superdaw/tools_exhaustive_test.go` (recording-stub DAWDriver driving all 34 tools through the real dispatch path). Fixed 6 advertised-but-unimplemented tools that returned `"Unknown tool"` (wired to reasoning sidecar, studio session, preset translator, `Scanner.DeepScan`) and 6 silent nil/no-op returns (`patch/unpatch_audio`, `set_mixer`, `write_midi`, `transport_control`, `delete_clip`). **34/34 tools now return real payloads.**
 - [x] **Tempo Ramp Race Fix (v3.28.0)**: Rewrote `LinkBridge.RampTempo` for wall-clock interpolation + exact final target; made `TestLinkBridge_TempoBoundsAndRamping` deterministic (polling). `pkg/engine` + `pkg/vst` green.
 - [x] **Go Telemetry Hang Root-Cause & Persistence (v3.28.0)**: Diagnosed go-command post-completion hang to Go 1.27 telemetry; `GOTELEMETRY=off` persisted via `setx`.
 - [x] **Repo Sanitization & Nondestructive Cleanup (v3.28.0)**: Archived 9 `.bak-2026-12-03` snapshots to `archive/`, tracked utility scripts + VST cache fixture + mobile `package-lock.json` + `.hypernexus` marker + `dawpilot-mcp` stub. Branch reconciliation verified (4 feature branches all merged; no progress lost).
-- [ ] **Native VST3 Host Bridge (`pkg/vst/libvst3`) Bring-Up**: currently orphaned + unbuildable under GCC 15.2.0; needs VST3 SDK + compatible toolchain, then wire into a real VST3 host path.
-- [ ] **`go test ./...` enumeration**: make full-tree test enumeration robust (third_party submodule / tests recursion stall).
+- [ ] **Native VST3 Host Bridge (`pkg/vst/libvst3`) Bring-Up**: now gated behind `//go:build vst3host` (builds/tests clean). Bring-up still needs the VST3 SDK + a compatible toolchain (stock GCC 15.2.0 can't compile the C++ bridge), then wire into a real VST3 host path.
+- [x] **`go test ./...` enumeration (RESOLVED v3.32.0)**: the full-tree stall was `mobile/node_modules` (bare `mobile/` had no `go.mod`), NOT third_party/tests recursion. Fixed with an inert `mobile/go.mod`; `go test ./...` now runs and passes the whole tree.
 - [ ] **Dual-Agent Edge CDP `:9222` + Muse.ai Site/Tool/Cloud Audit**: full route + console + network + functional sweep with multi-model consensus (Gemini/ChatGPT) via the open Muse.ai chat thread.
 
 ## Recently Completed (v3.27.0 and earlier)
