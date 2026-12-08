@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [v3.32.0] - 2026-12-08
+### Fixed — the full `go test ./...` suite is now GREEN (root-caused the long-standing hang + 2 integration failures)
+This release makes `go test ./...` run and pass end-to-end for the first time on this box. Three independent root causes were found and fixed:
+
+1. **`go test ./...` hung with zero output** (the "Windows/Git-Bash wedge") — **NOT** a compile loop, network fetch, Go telemetry, or the `third_party` submodule the TODO blamed. It was the bare `mobile/` React Native scaffold (no `go.mod`) making the `./...` wildcard traverse `mobile/node_modules` (~20k files) and stall FS enumeration before any test compiled. **Fix:** an inert `mobile/go.mod` so Go treats `mobile/` as its own module and skips it.
+2. **`pkg/vst/libvst3` build failure** — the orphaned cgo VST3 host bridge (nothing imports it; its C++ `bridge.cpp` + `-ldl` doesn't compile under stock Windows GCC) failed `go build/test ./...`. **Fix:** gated behind `//go:build vst3host`; opt in with `-tags vst3host`.
+3. **Two integration-test failures** (`tests/integration`) — see below.
+
+### Fixed — integration tests (both now PASS)
+- **`TestIntegration_BidirectionalSync`** returned `{"bpm":0,"playing":false}` instead of the OSC-pushed 145/true. An isolating unit test (`pkg/daw/ableton_osc_test.go`) proved the driver's OSC→state path is correct, so the bug was **test-startup timing**: the fire-and-forget UDP datagrams were sent at a fixed t=200ms and dropped before the freshly-built server binary bound its OSC listener (UDP 11001). **Fix:** the test now re-sends the OSC state updates and polls the MCP read-back until it lands (10s deadline, single reused JSON decoder to avoid stream-buffer loss).
+- **`TestIntegration_Bitwig`** died with `exit status 143` (SIGTERM) on a nested `go build` run inside the test under build-cache/process contention (each integration test spawned its own `go build` of `cmd/superdaw`). **Fix:** a shared `buildServerBinary` helper (`tests/integration/build_helper.go`) with a bounded 3-attempt retry turns the transient toolchain blip into a pass without masking real compile errors; all three build sites use it.
+- **OSC state handlers hardened** (`pkg/daw/ableton.go`): `/superdaw/state/{playing,tempo}` now coerce across numeric types (int/int32/int64/float32/float64) instead of a strict single-type assert that silently dropped updates on decoder variance.
+
+### Verified
+- `go test ./...` **FULL exit=0** — every package green (or intentionally no-test): `tests/integration` (all 7 tests PASS: BidirectionalSync, EndToEnd, Bitwig, RealWorldE2E, Routing, StressTest, StateSync), `tests/compatibility`, `pkg/daw`, `pkg/engine`, `pkg/vst`, `cmd/superdaw`. This is the first fully-green run of the complete tree.
+
 ## [v3.30.0] - 2026-12-07
 ### Added
 - **Real-browser dashboard QA harness** (`scripts/cdp_dashboard_audit.mjs`): drives the live Microsoft Edge over the DevTools Protocol (port 9222) against the locally-served Master Studio Console (`:8081`). Attaches Runtime / Log / Network / Page telemetry, navigates every route (`/`, `/remote`, `/obs`), invokes the page's interactive JS tools as a user would (`refreshPlugins`, `syncTransport`, `callMcp`, `generateEuclidean`, `playNote`, `createTrack`, …), probes the `/api/*` endpoints with valid + edge inputs, and reports every console error, uncaught exception, failed request, 4xx/5xx, and CSP/CORS block. Opens one fresh audit tab (never disturbs existing tabs), skips destructive `quitSuperDAW`, labels mutating payloads `[QA-AUDIT-TEST]`.

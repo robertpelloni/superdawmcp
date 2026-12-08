@@ -1,3 +1,27 @@
+# Session Handoff — v3.32.0 (2026-12-08)
+
+## TL;DR for successor models
+**`go test ./...` is FULLY GREEN for the first time** (whole tree, exit=0). This cycle root-caused the years-old "`go test ./...` hangs with zero output on Windows/Git-Bash" mystery AND fixed the last two failing integration tests. `VERSION.md` = **3.32.0**. Nothing is left broken in the standard suite.
+
+## v3.32.0 cycle (this pass) — made the entire test suite green
+Three independent root causes, all found + fixed + verified:
+
+1. **`go test ./...` hang = `mobile/node_modules` traversal (NOT a compile loop / network / telemetry / `third_party`).** The bare `mobile/` React Native scaffold had no `go.mod`, so the `./...` wildcard walked `mobile/node_modules` (~20k files) and wedged FS enumeration before any test printed. **Fix:** an inert `mobile/go.mod`. **Lesson for any Go+JS monorepo: a bare JS subdir with `node_modules` and no `go.mod` silently poisons `./...`.**
+2. **`pkg/vst/libvst3` build failure gated** behind `//go:build vst3host` (orphaned cgo bridge, unbuildable on stock Windows GCC, nothing imports it). Opt in with `-tags vst3host`.
+3. **Two integration-test failures fixed:**
+   - `TestIntegration_BidirectionalSync` (OSC state-sync): an isolating unit test `pkg/daw/ableton_osc_test.go` **proved the driver's OSC→state path is correct**, so the bug was **test-startup timing** (fire-and-forget UDP sent at t=200ms dropped before the server binary bound UDP 11001). Test now re-sends + polls the read-back to a 10s deadline (single reused JSON decoder).
+   - `TestIntegration_Bitwig` (`exit status 143` on a nested `go build` under cache/process contention): a shared `buildServerBinary` helper (`tests/integration/build_helper.go`) with a bounded 3-attempt retry. All three nested-build sites use it.
+   - Bonus: `pkg/daw/ableton.go` OSC state handlers now coerce across numeric types (were silently dropping updates on decoder type variance).
+
+## Key debugging insight (worth keeping)
+When an integration test asserts on state pushed over OSC/UDP, **first isolate the state path with a direct unit test** (talk to the component in-process). That cleanly separates "the component is buggy" from "the test harness has a startup race". Here it instantly proved the driver was fine and pointed at the timing race.
+
+## Verified this cycle
+- `go test ./...` **FULL exit=0**: `tests/integration` (all 7 tests PASS), `tests/compatibility`, `pkg/daw`, `pkg/engine`, `pkg/vst`, `cmd/superdaw`.
+- Feature-branch reconciliation: all 4 local branches (`dynamic-schemas-*`, `feat-v3.2.0-*`, `jules-*`, `v3.1.0-mobile-*`) are **fully redundant** (0 unique content vs `main`; 3-dot diffs empty). `main` is the superset. Branches retained (safe).
+
+---
+
 # Session Handoff — v3.30.0 (2026-12-07)
 
 ## TL;DR for successor models

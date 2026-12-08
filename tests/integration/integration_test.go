@@ -2,7 +2,6 @@ package integration
 
 import (
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
 	"time"
@@ -16,11 +15,9 @@ func TestIntegration_EndToEnd(t *testing.T) {
 		// Windows exec requires a .exe name (go build -o keeps the exact name)
 		binPath += ".exe"
 	}
-	// Build the main binary package
-	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
-	if out, err := buildCmd.CombinedOutput(); err != nil {
-		t.Fatalf("Failed to build: %v\nOutput: %s", err, string(out))
-	}
+	// Build the main binary package via the shared retried helper (handles
+	// transient nested-go-build flakes like exit status 143).
+	buildServerBinary(t, binPath)
 	defer os.Remove(binPath)
 
 	mockDAW := NewMockDAW(11000)
@@ -37,7 +34,9 @@ func TestIntegration_EndToEnd(t *testing.T) {
 	defer client.Close()
 
 	err = client.SetMixer("1", 0.7, -0.5)
-	if err != nil { t.Errorf("SetMixer failed: %v", err) }
+	if err != nil {
+		t.Errorf("SetMixer failed: %v", err)
+	}
 
 	time.Sleep(200 * time.Millisecond)
 	msgs := mockDAW.GetMessages()
@@ -84,12 +83,9 @@ func TestIntegration_EndToEnd(t *testing.T) {
 func TestIntegration_Bitwig(t *testing.T) {
 	binPath := "./superdaw-mcp-bitwig-test"
 	if runtime.GOOS == "windows" {
-		binPath += ".exe"  // Windows exec requires a .exe name (go build -o keeps the exact name)
+		binPath += ".exe" // Windows exec requires a .exe name (go build -o keeps the exact name)
 	}
-	buildCmd := exec.Command("go", "build", "-o", binPath, "../../cmd/superdaw")
-	if out, err := buildCmd.CombinedOutput(); err != nil {
-		t.Fatalf("Failed to build: %v\nOutput: %s", err, string(out))
-	}
+	buildServerBinary(t, binPath)
 	defer os.Remove(binPath)
 
 	mockBitwig := NewMockTCPDAW(8181)
@@ -106,7 +102,9 @@ func TestIntegration_Bitwig(t *testing.T) {
 	defer client.Close()
 	time.Sleep(200 * time.Millisecond)
 	err = client.SetMixer("1", 0.8, 0.0, "bitwig")
-	if err != nil { t.Errorf("SetMixer failed: %v", err) }
+	if err != nil {
+		t.Errorf("SetMixer failed: %v", err)
+	}
 
 	time.Sleep(200 * time.Millisecond)
 	msgs := mockBitwig.GetMessages()
