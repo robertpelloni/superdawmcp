@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [v3.33.0] - 2026-12-08
+### Fixed — Logic-driver OSC state handler silently dropped updates + OSC coercion consolidated
+- **`pkg/daw/logic.go` `/superdaw/state/{playing,tempo}` bug**: the handlers used strict single-type asserts (`v.(int32)` / `v.(float32)`) that **silently dropped the state update** whenever the OSC decoder surfaced a different numeric width (int vs int32, float64 vs float32), and the playing handler ignored a real `bool` entirely. Same bug class previously fixed in `ableton.go`. Now both drivers coerce across all numeric widths.
+- **Consolidated duplicate OSC coercion** into shared helpers `oscBool` / `oscFloat32` / `oscInt` (`pkg/daw/osc_coerce.go`), used by both the Ableton and Logic drivers, replacing two copies of fragile inline switches.
+
+### Added — regression tests for core `pkg/daw` (was almost untested)
+- `pkg/daw/osc_coerce_test.go`: pins coercion semantics across every plausible OSC width (guards the silent-drop bug class).
+- `pkg/daw/manager_test.go`: covers the `ConnectionManager` (registry, default-instance resolution/reassignment, `SetDefault`, `Unregister`, per-id transport-state cache, `GetAll`) — the core dispatch logic previously had no tests.
+
+### Verified
+- `go test ./...` **FULL exit=0** (no regressions): `pkg/daw` (10 tests PASS), `cmd/superdaw`, `pkg/engine`, `pkg/vst`, `tests/compatibility`, `tests/integration` (all OSC state-sync tests pass against the refactored handlers).
+
 ## [v3.32.0] - 2026-12-08
 ### Fixed — the full `go test ./...` suite is now GREEN (root-caused the long-standing hang + 2 integration failures)
 This release makes `go test ./...` run and pass end-to-end for the first time on this box. Three independent root causes were found and fixed:

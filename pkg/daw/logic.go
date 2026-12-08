@@ -28,13 +28,17 @@ func (l *LogicProDriver) listen(port int) {
 		switch msg.Address {
 		case "/superdaw/state/playing":
 			if len(msg.Arguments) > 0 {
-				if b, ok := msg.Arguments[0].(int32); ok {
-					l.notifyHandler("superdaw/transport_update", map[string]interface{}{"daw": "logic", "playing": b == 1})
+				// Shared OSC coercion (osc_coerce.go): a strict `.(int32)` assert silently
+				// dropped the update on width mismatch (and ignored a real bool).
+				if b, ok := oscBool(msg.Arguments[0]); ok {
+					l.notifyHandler("superdaw/transport_update", map[string]interface{}{"daw": "logic", "playing": b})
 				}
 			}
 		case "/superdaw/state/tempo":
 			if len(msg.Arguments) > 0 {
-				if f, ok := msg.Arguments[0].(float32); ok {
+				// Shared OSC coercion (osc_coerce.go): accept any numeric width so an
+				// OSC-encoded tempo is never silently dropped on decode variance.
+				if f, ok := oscFloat32(msg.Arguments[0]); ok {
 					l.notifyHandler("superdaw/transport_update", map[string]interface{}{"daw": "logic", "tempo": f})
 				}
 			}
@@ -61,10 +65,13 @@ func (l *LogicProDriver) listen(port int) {
 
 func (l *LogicProDriver) GetType() string               { return "logic" }
 func (l *LogicProDriver) Connect(endpoint string) error { return nil }
-func (l *LogicProDriver) Disconnect() error { return nil }
+func (l *LogicProDriver) Disconnect() error             { return nil }
 
 func (l *LogicProDriver) SetTransportState(playing bool, bpm float64) error {
-	addr := "/stop"; if playing { addr = "/play" }
+	addr := "/stop"
+	if playing {
+		addr = "/play"
+	}
 	l.OSCClient.Send(osc.NewMessage(addr))
 
 	m := osc.NewMessage("/tempo")
@@ -102,8 +109,8 @@ func (l *LogicProDriver) SetTrackInstrument(id string, instrument string) error 
 }
 
 func (l *LogicProDriver) WriteMIDIClip(id string, idx int, notes []MIDINote) error { return nil }
-func (l *LogicProDriver) ListClips(id string) ([]ClipInfo, error) { return []ClipInfo{}, nil }
-func (l *LogicProDriver) DeleteClip(id string, idx int) error { return nil }
+func (l *LogicProDriver) ListClips(id string) ([]ClipInfo, error)                  { return []ClipInfo{}, nil }
+func (l *LogicProDriver) DeleteClip(id string, idx int) error                      { return nil }
 
 func (l *LogicProDriver) SetPluginParameter(trackID string, pluginID string, paramIndex int, value float32) error {
 	return nil

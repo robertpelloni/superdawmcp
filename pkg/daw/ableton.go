@@ -31,24 +31,10 @@ func (a *AbletonLiveDriver) listen(port int) {
 		a.state.mu.Lock()
 		defer a.state.mu.Unlock()
 		if len(msg.Arguments) > 0 {
-			// Robust coercion: go-osc can surface an OSC int/float as int32, int,
-			// float32 or float64 depending on the encoder. A strict `.(int32)` assert
-			// silently dropped the update on mismatch, so coerce across numeric types.
-			var b bool
-			switch val := msg.Arguments[0].(type) {
-			case bool:
-				b = val
-			case int:
-				b = val == 1
-			case int32:
-				b = val == 1
-			case int64:
-				b = val == 1
-			case float32:
-				b = val == 1
-			case float64:
-				b = val == 1
-			default:
+			// Shared OSC coercion (see osc_coerce.go). A strict `.(int32)` assert
+			// silently dropped the update on width mismatch, so coerce across types.
+			b, ok := oscBool(msg.Arguments[0])
+			if !ok {
 				return
 			}
 			a.state.playing = b
@@ -73,21 +59,10 @@ func (a *AbletonLiveDriver) listen(port int) {
 		a.state.mu.Lock()
 		defer a.state.mu.Unlock()
 		if len(msg.Arguments) > 0 {
-			// Robust numeric coercion (see the playing handler note): accept any
-			// integer/float width so an OSC-encoded tempo is never silently dropped.
-			var f float32
-			switch val := msg.Arguments[0].(type) {
-			case float32:
-				f = val
-			case float64:
-				f = float32(val)
-			case int:
-				f = float32(val)
-			case int32:
-				f = float32(val)
-			case int64:
-				f = float32(val)
-			default:
+			// Shared OSC coercion (see osc_coerce.go): accept any numeric width so an
+			// OSC-encoded tempo is never silently dropped on decode variance.
+			f, ok := oscFloat32(msg.Arguments[0])
+			if !ok {
 				return
 			}
 			a.state.tempo = f
