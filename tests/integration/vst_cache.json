@@ -1,1 +1,2494 @@
-{}
+{
+  "FabFilter Pro-C 2": {
+    "name": "FabFilter Pro-C 2",
+    "vendor": "FabFilter",
+    "version": "1.3.0",
+    "path": "/usr/lib/vst3/FabFilter Pro-C 2.vst3",
+    "parameters": [
+      {
+        "name": "Threshold",
+        "index": 0,
+        "default_value": -18,
+        "min_value": -60,
+        "max_value": 0,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "decibel",
+        "step": 0.5,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Ratio",
+        "index": 1,
+        "default_value": 4,
+        "min_value": 1,
+        "max_value": 20,
+        "unit": ":1",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.5,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Attack",
+        "index": 2,
+        "default_value": 15,
+        "min_value": 0.1,
+        "max_value": 200,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.5,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Release",
+        "index": 3,
+        "default_value": 120,
+        "min_value": 10,
+        "max_value": 1000,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 5,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Makeup Gain",
+        "index": 4,
+        "default_value": 3,
+        "min_value": 0,
+        "max_value": 24,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.5,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Knee",
+        "index": 5,
+        "default_value": 2,
+        "min_value": 0,
+        "max_value": 12,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.2,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Dry/Wet Mix",
+        "index": 6,
+        "default_value": 1,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      }
+    ],
+    "presets": [
+      "Default Init",
+      "Psy Bass Stomp",
+      "Hyper Lead",
+      "Atmospheric Pad",
+      "Arp Pluck"
+    ],
+    "deep_meta": {
+      "is_deep_scanned": true,
+      "binary_info": "Verified VST3 Component",
+      "input_buses": 2,
+      "output_buses": 2,
+      "uuid": "E631180E932D7B29-VST3-UID",
+      "category": "Fx|Dynamics"
+    }
+  },
+  "FabFilter Pro-Q 3": {
+    "name": "FabFilter Pro-Q 3",
+    "vendor": "FabFilter",
+    "version": "1.3.0",
+    "path": "/usr/lib/vst3/FabFilter Pro-Q 3.vst3",
+    "parameters": [
+      {
+        "name": "Output Gain",
+        "index": 0,
+        "default_value": 0,
+        "min_value": -12,
+        "max_value": 12,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Low Cut Freq",
+        "index": 1,
+        "default_value": 30,
+        "min_value": 10,
+        "max_value": 500,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Band 1 Gain",
+        "index": 2,
+        "default_value": 0,
+        "min_value": -15,
+        "max_value": 15,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "decibel",
+        "step": 0.2,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Band 1 Freq",
+        "index": 3,
+        "default_value": 250,
+        "min_value": 40,
+        "max_value": 2000,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Band 1 Q",
+        "index": 4,
+        "default_value": 1,
+        "min_value": 0.1,
+        "max_value": 10,
+        "unit": "Q",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.05,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Band 2 Gain",
+        "index": 5,
+        "default_value": 0,
+        "min_value": -15,
+        "max_value": 15,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "decibel",
+        "step": 0.2,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Band 2 Freq",
+        "index": 6,
+        "default_value": 2500,
+        "min_value": 500,
+        "max_value": 8000,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 10,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Band 2 Q",
+        "index": 7,
+        "default_value": 1,
+        "min_value": 0.1,
+        "max_value": 10,
+        "unit": "Q",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.05,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "High Cut Freq",
+        "index": 8,
+        "default_value": 18000,
+        "min_value": 5000,
+        "max_value": 22000,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 50,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Dry/Wet Mix",
+        "index": 9,
+        "default_value": 1,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      }
+    ],
+    "presets": [
+      "Default Init",
+      "Psy Bass Stomp",
+      "Hyper Lead",
+      "Atmospheric Pad",
+      "Arp Pluck"
+    ],
+    "deep_meta": {
+      "is_deep_scanned": true,
+      "binary_info": "Verified VST3 Component",
+      "input_buses": 2,
+      "output_buses": 2,
+      "uuid": "6CEC590E4E7D8550-VST3-UID",
+      "category": "Fx|EQ"
+    }
+  },
+  "Reason Rack Plugin": {
+    "name": "Reason Rack Plugin",
+    "vendor": "Generic Audio",
+    "version": "1.0.0",
+    "path": "C:\\Program Files\\Common Files\\VST3\\Reason Rack Plugin.vst3",
+    "parameters": [
+      {
+        "name": "Master Volume",
+        "index": 0,
+        "default_value": 0.8,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Gain",
+          "Master"
+        ],
+        "midi_cc": 7
+      },
+      {
+        "name": "Osc 1 Waveform",
+        "index": 1,
+        "default_value": 0,
+        "min_value": 0,
+        "max_value": 4,
+        "unit": "Shape",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Osc",
+          "Timbre"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 1 Octave",
+        "index": 2,
+        "default_value": 0,
+        "min_value": -2,
+        "max_value": 2,
+        "unit": "Oct",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Tuning"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 2 Detune",
+        "index": 3,
+        "default_value": 0.12,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Cent",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Width"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Sub Osc Level",
+        "index": 4,
+        "default_value": 0.5,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Bass",
+          "Sub"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Filter Cutoff",
+        "index": 5,
+        "default_value": 0.55,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 8,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Filter",
+          "Tone"
+        ],
+        "macro_assignments": {
+          "brighten": 1
+        },
+        "midi_cc": 74
+      },
+      {
+        "name": "Filter Resonance",
+        "index": 6,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Filter",
+          "Resonance"
+        ],
+        "macro_assignments": {
+          "brighten": 0.3
+        },
+        "midi_cc": 71
+      },
+      {
+        "name": "Drive / Saturation",
+        "index": 7,
+        "default_value": 0.15,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 12,
+        "can_automate": true,
+        "tags": [
+          "Distortion",
+          "Drive"
+        ],
+        "macro_assignments": {
+          "warmth": 0.85
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Attack",
+        "index": 8,
+        "default_value": 0.05,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": -0.8
+        },
+        "midi_cc": 73
+      },
+      {
+        "name": "Amp Decay",
+        "index": 9,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": 0.6
+        },
+        "midi_cc": 75
+      },
+      {
+        "name": "Amp Sustain",
+        "index": 10,
+        "default_value": 0.75,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Release",
+        "index": 11,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": 72
+      },
+      {
+        "name": "Filter Env Amount",
+        "index": 12,
+        "default_value": 0.6,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Filter"
+        ],
+        "macro_assignments": {
+          "punch": 0.75
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Rate",
+        "index": 13,
+        "default_value": 0.35,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Mod/LFO",
+        "curve": "logarithmic",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Rate"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Depth",
+        "index": 14,
+        "default_value": 0.4,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Depth"
+        ],
+        "midi_cc": 1
+      },
+      {
+        "name": "LFO 2 Shape",
+        "index": 15,
+        "default_value": 1,
+        "min_value": 0,
+        "max_value": 5,
+        "unit": "Wave",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Shape"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "FX Chorus Depth",
+        "index": 16,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "FX",
+          "Chorus"
+        ],
+        "midi_cc": 93
+      },
+      {
+        "name": "FX Reverb Mix",
+        "index": 17,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Space",
+          "FX"
+        ],
+        "macro_assignments": {
+          "space": 1
+        },
+        "midi_cc": 91
+      },
+      {
+        "name": "FX Delay Mix",
+        "index": 18,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "Space",
+          "Echo"
+        ],
+        "macro_assignments": {
+          "space": 0.6
+        },
+        "midi_cc": -1
+      }
+    ],
+    "presets": [
+      "Default Init",
+      "Warm Clean",
+      "Lead Solo",
+      "Sub Bass Heavy",
+      "Space Ambient"
+    ],
+    "deep_meta": {
+      "is_deep_scanned": false,
+      "binary_info": "Standard Component",
+      "input_buses": 2,
+      "output_buses": 2,
+      "uuid": "C7656A27E84F26DF-VST3-UID",
+      "category": "Instrument|Fx"
+    }
+  },
+  "SuperDAW Reverb": {
+    "name": "SuperDAW Reverb",
+    "vendor": "SuperDAW Core",
+    "version": "1.3.0",
+    "path": "/usr/lib/vst3/SuperDAW Reverb.vst3",
+    "parameters": [
+      {
+        "name": "Input Gain",
+        "index": 0,
+        "default_value": 0,
+        "min_value": -18,
+        "max_value": 18,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.2,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Output Gain",
+        "index": 1,
+        "default_value": 0,
+        "min_value": -18,
+        "max_value": 18,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.2,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Pre-Delay",
+        "index": 2,
+        "default_value": 20,
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "ms",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.5,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Decay / Size",
+        "index": 3,
+        "default_value": 0.65,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Damping / Color",
+        "index": 4,
+        "default_value": 0.45,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Modulation Depth",
+        "index": 5,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Modulation Rate",
+        "index": 6,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Mod/LFO",
+        "curve": "logarithmic",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "midi_cc": 0
+      },
+      {
+        "name": "Wet Mix",
+        "index": 7,
+        "default_value": 0.4,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "midi_cc": 0
+      }
+    ],
+    "presets": [
+      "Default Init",
+      "Psy Bass Stomp",
+      "Hyper Lead",
+      "Atmospheric Pad",
+      "Arp Pluck"
+    ],
+    "deep_meta": {
+      "is_deep_scanned": true,
+      "binary_info": "Verified VST3 Component",
+      "input_buses": 2,
+      "output_buses": 2,
+      "uuid": "4549F97CE95F0CD7-VST3-UID",
+      "category": "Fx|Reverb"
+    }
+  },
+  "Surge XT": {
+    "name": "Surge XT",
+    "vendor": "Surge Synth Team",
+    "version": "1.0.0",
+    "path": "C:\\Program Files\\Common Files\\VST3\\Surge Synth Team\\Surge XT.vst3",
+    "parameters": [
+      {
+        "name": "Master Volume",
+        "index": 0,
+        "default_value": 0.8,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Gain",
+          "Master"
+        ],
+        "midi_cc": 7
+      },
+      {
+        "name": "Osc 1 Waveform",
+        "index": 1,
+        "default_value": 0,
+        "min_value": 0,
+        "max_value": 4,
+        "unit": "Shape",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Osc",
+          "Timbre"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 1 Octave",
+        "index": 2,
+        "default_value": 0,
+        "min_value": -2,
+        "max_value": 2,
+        "unit": "Oct",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Tuning"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 2 Detune",
+        "index": 3,
+        "default_value": 0.12,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Cent",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Width"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Sub Osc Level",
+        "index": 4,
+        "default_value": 0.5,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Bass",
+          "Sub"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Filter Cutoff",
+        "index": 5,
+        "default_value": 0.55,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 8,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Filter",
+          "Tone"
+        ],
+        "macro_assignments": {
+          "brighten": 1
+        },
+        "midi_cc": 74
+      },
+      {
+        "name": "Filter Resonance",
+        "index": 6,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Filter",
+          "Resonance"
+        ],
+        "macro_assignments": {
+          "brighten": 0.3
+        },
+        "midi_cc": 71
+      },
+      {
+        "name": "Drive / Saturation",
+        "index": 7,
+        "default_value": 0.15,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 12,
+        "can_automate": true,
+        "tags": [
+          "Distortion",
+          "Drive"
+        ],
+        "macro_assignments": {
+          "warmth": 0.85
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Attack",
+        "index": 8,
+        "default_value": 0.05,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": -0.8
+        },
+        "midi_cc": 73
+      },
+      {
+        "name": "Amp Decay",
+        "index": 9,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": 0.6
+        },
+        "midi_cc": 75
+      },
+      {
+        "name": "Amp Sustain",
+        "index": 10,
+        "default_value": 0.75,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Release",
+        "index": 11,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": 72
+      },
+      {
+        "name": "Filter Env Amount",
+        "index": 12,
+        "default_value": 0.6,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Filter"
+        ],
+        "macro_assignments": {
+          "punch": 0.75
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Rate",
+        "index": 13,
+        "default_value": 0.35,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Mod/LFO",
+        "curve": "logarithmic",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Rate"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Depth",
+        "index": 14,
+        "default_value": 0.4,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Depth"
+        ],
+        "midi_cc": 1
+      },
+      {
+        "name": "LFO 2 Shape",
+        "index": 15,
+        "default_value": 1,
+        "min_value": 0,
+        "max_value": 5,
+        "unit": "Wave",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Shape"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "FX Chorus Depth",
+        "index": 16,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "FX",
+          "Chorus"
+        ],
+        "midi_cc": 93
+      },
+      {
+        "name": "FX Reverb Mix",
+        "index": 17,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Space",
+          "FX"
+        ],
+        "macro_assignments": {
+          "space": 1
+        },
+        "midi_cc": 91
+      },
+      {
+        "name": "FX Delay Mix",
+        "index": 18,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "Space",
+          "Echo"
+        ],
+        "macro_assignments": {
+          "space": 0.6
+        },
+        "midi_cc": -1
+      }
+    ],
+    "presets": [
+      "Default Init",
+      "Warm Clean",
+      "Lead Solo",
+      "Sub Bass Heavy",
+      "Space Ambient"
+    ],
+    "deep_meta": {
+      "is_deep_scanned": false,
+      "binary_info": "Standard Component",
+      "input_buses": 2,
+      "output_buses": 2,
+      "uuid": "3E0A3447BBDF4457-VST3-UID",
+      "category": "Instrument|Synth"
+    }
+  },
+  "Surge XT Effects": {
+    "name": "Surge XT Effects",
+    "vendor": "Surge Synth Team",
+    "version": "1.0.0",
+    "path": "C:\\Program Files\\Common Files\\VST3\\Surge Synth Team\\Surge XT Effects.vst3",
+    "parameters": [
+      {
+        "name": "Master Volume",
+        "index": 0,
+        "default_value": 0.8,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Gain",
+          "Master"
+        ],
+        "midi_cc": 7
+      },
+      {
+        "name": "Osc 1 Waveform",
+        "index": 1,
+        "default_value": 0,
+        "min_value": 0,
+        "max_value": 4,
+        "unit": "Shape",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Osc",
+          "Timbre"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 1 Octave",
+        "index": 2,
+        "default_value": 0,
+        "min_value": -2,
+        "max_value": 2,
+        "unit": "Oct",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Tuning"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 2 Detune",
+        "index": 3,
+        "default_value": 0.12,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Cent",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Width"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Sub Osc Level",
+        "index": 4,
+        "default_value": 0.5,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Bass",
+          "Sub"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Filter Cutoff",
+        "index": 5,
+        "default_value": 0.55,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 8,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Filter",
+          "Tone"
+        ],
+        "macro_assignments": {
+          "brighten": 1
+        },
+        "midi_cc": 74
+      },
+      {
+        "name": "Filter Resonance",
+        "index": 6,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Filter",
+          "Resonance"
+        ],
+        "macro_assignments": {
+          "brighten": 0.3
+        },
+        "midi_cc": 71
+      },
+      {
+        "name": "Drive / Saturation",
+        "index": 7,
+        "default_value": 0.15,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 12,
+        "can_automate": true,
+        "tags": [
+          "Distortion",
+          "Drive"
+        ],
+        "macro_assignments": {
+          "warmth": 0.85
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Attack",
+        "index": 8,
+        "default_value": 0.05,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": -0.8
+        },
+        "midi_cc": 73
+      },
+      {
+        "name": "Amp Decay",
+        "index": 9,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": 0.6
+        },
+        "midi_cc": 75
+      },
+      {
+        "name": "Amp Sustain",
+        "index": 10,
+        "default_value": 0.75,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Release",
+        "index": 11,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": 72
+      },
+      {
+        "name": "Filter Env Amount",
+        "index": 12,
+        "default_value": 0.6,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Filter"
+        ],
+        "macro_assignments": {
+          "punch": 0.75
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Rate",
+        "index": 13,
+        "default_value": 0.35,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Mod/LFO",
+        "curve": "logarithmic",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Rate"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Depth",
+        "index": 14,
+        "default_value": 0.4,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Depth"
+        ],
+        "midi_cc": 1
+      },
+      {
+        "name": "LFO 2 Shape",
+        "index": 15,
+        "default_value": 1,
+        "min_value": 0,
+        "max_value": 5,
+        "unit": "Wave",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Shape"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "FX Chorus Depth",
+        "index": 16,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "FX",
+          "Chorus"
+        ],
+        "midi_cc": 93
+      },
+      {
+        "name": "FX Reverb Mix",
+        "index": 17,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Space",
+          "FX"
+        ],
+        "macro_assignments": {
+          "space": 1
+        },
+        "midi_cc": 91
+      },
+      {
+        "name": "FX Delay Mix",
+        "index": 18,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "Space",
+          "Echo"
+        ],
+        "macro_assignments": {
+          "space": 0.6
+        },
+        "midi_cc": -1
+      }
+    ],
+    "presets": [
+      "Default Init",
+      "Warm Clean",
+      "Lead Solo",
+      "Sub Bass Heavy",
+      "Space Ambient"
+    ],
+    "deep_meta": {
+      "is_deep_scanned": false,
+      "binary_info": "Standard Component",
+      "input_buses": 2,
+      "output_buses": 2,
+      "uuid": "3BF8B9CC0E49A675-VST3-UID",
+      "category": "Instrument|Synth"
+    }
+  },
+  "Vital": {
+    "name": "Vital",
+    "vendor": "Matt Tytel",
+    "version": "1.3.0",
+    "path": "/usr/lib/vst3/Vital.vst3",
+    "parameters": [
+      {
+        "name": "Master Volume",
+        "index": 0,
+        "default_value": 0.8,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Master",
+        "curve": "decibel",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Gain",
+          "Master"
+        ],
+        "midi_cc": 7
+      },
+      {
+        "name": "Osc 1 Waveform",
+        "index": 1,
+        "default_value": 0,
+        "min_value": 0,
+        "max_value": 4,
+        "unit": "Shape",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Osc",
+          "Timbre"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 1 Octave",
+        "index": 2,
+        "default_value": 0,
+        "min_value": -2,
+        "max_value": 2,
+        "unit": "Oct",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Tuning"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Osc 2 Detune",
+        "index": 3,
+        "default_value": 0.12,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Cent",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Pitch",
+          "Width"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Sub Osc Level",
+        "index": 4,
+        "default_value": 0.5,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Bass",
+          "Sub"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Filter Cutoff",
+        "index": 5,
+        "default_value": 0.55,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Filter/Tone",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 8,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Filter",
+          "Tone"
+        ],
+        "macro_assignments": {
+          "brighten": 1
+        },
+        "midi_cc": 74
+      },
+      {
+        "name": "Filter Resonance",
+        "index": 6,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Filter",
+          "Resonance"
+        ],
+        "macro_assignments": {
+          "brighten": 0.3
+        },
+        "midi_cc": 71
+      },
+      {
+        "name": "Drive / Saturation",
+        "index": 7,
+        "default_value": 0.15,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "dB",
+        "category": "Filter/Tone",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 12,
+        "can_automate": true,
+        "tags": [
+          "Distortion",
+          "Drive"
+        ],
+        "macro_assignments": {
+          "warmth": 0.85
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Attack",
+        "index": 8,
+        "default_value": 0.05,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": -0.8
+        },
+        "midi_cc": 73
+      },
+      {
+        "name": "Amp Decay",
+        "index": 9,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "macro_assignments": {
+          "punch": 0.6
+        },
+        "midi_cc": 75
+      },
+      {
+        "name": "Amp Sustain",
+        "index": 10,
+        "default_value": 0.75,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "Amp Release",
+        "index": 11,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "ms",
+        "category": "Envelopes",
+        "curve": "logarithmic",
+        "step": 0.005,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 5,
+        "can_automate": true,
+        "tags": [
+          "Envelope",
+          "Dynamics"
+        ],
+        "midi_cc": 72
+      },
+      {
+        "name": "Filter Env Amount",
+        "index": 12,
+        "default_value": 0.6,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Envelopes",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "is_bipolar": true,
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Filter"
+        ],
+        "macro_assignments": {
+          "punch": 0.75
+        },
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Rate",
+        "index": 13,
+        "default_value": 0.35,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "Hz",
+        "category": "Mod/LFO",
+        "curve": "logarithmic",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Rate"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "LFO 1 Depth",
+        "index": 14,
+        "default_value": 0.4,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 10,
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Depth"
+        ],
+        "midi_cc": 1
+      },
+      {
+        "name": "LFO 2 Shape",
+        "index": 15,
+        "default_value": 1,
+        "min_value": 0,
+        "max_value": 5,
+        "unit": "Wave",
+        "category": "Mod/LFO",
+        "curve": "linear",
+        "step": 1,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "can_automate": true,
+        "tags": [
+          "Mod",
+          "Shape"
+        ],
+        "midi_cc": -1
+      },
+      {
+        "name": "FX Chorus Depth",
+        "index": 16,
+        "default_value": 0.3,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "FX",
+          "Chorus"
+        ],
+        "midi_cc": 93
+      },
+      {
+        "name": "FX Reverb Mix",
+        "index": 17,
+        "default_value": 0.25,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "is_favorite": true,
+        "tags": [
+          "Space",
+          "FX"
+        ],
+        "macro_assignments": {
+          "space": 1
+        },
+        "midi_cc": 91
+      },
+      {
+        "name": "FX Delay Mix",
+        "index": 18,
+        "default_value": 0.2,
+        "min_value": 0,
+        "max_value": 1,
+        "unit": "%",
+        "category": "FX/Mix",
+        "curve": "linear",
+        "step": 0.01,
+        "sync_divisions": [
+          "1/1",
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8d",
+          "1/16",
+          "1/16t",
+          "1/32"
+        ],
+        "modulation": {
+          "source": "",
+          "depth": 0
+        },
+        "smoothing_ms": 15,
+        "can_automate": true,
+        "tags": [
+          "Space",
+          "Echo"
+        ],
+        "macro_assignments": {
+          "space": 0.6
+        },
+        "midi_cc": -1
+      }
+    ],
+    "presets": [
+      "Default Init",
+      "Psy Bass Stomp",
+      "Hyper Lead",
+      "Atmospheric Pad",
+      "Arp Pluck"
+    ],
+    "deep_meta": {
+      "is_deep_scanned": true,
+      "binary_info": "Verified VST3 Component",
+      "input_buses": 2,
+      "output_buses": 2,
+      "uuid": "AFFFCCC995E9251E-VST3-UID",
+      "category": "Instrument|Synth"
+    }
+  }
+}
