@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [v3.36.0] - 2026-12-08
+### Added — Theme / Skin / White-Label profile system (customer-facing)
+Extends the parity-first console with a **theme / skin / white-label profile system** — the mechanism that lets us look *visually identical to any competing product* (swap design tokens to mirror their palette/look) and ship **co-branded white-label consoles** for tenants, all without touching layout.
+
+- **Theme profiles** (`pkg/ux/dashboard/ui.go`): `body[data-theme="..."]` selectors override the `:root` design tokens (colors, radius, fonts). Ships 4 skins: `superdaw` (default neon studio), `studio-light` (pro-DAW light — Logic-style), `flat-modern` (creator-SaaS indigo), `whitelabel-demo` (co-branded amber, custom mono). New competitor/tenant = one new token block.
+- **Theme switcher UI**: header dropdown (`setTheme()`, persists in `localStorage`) to flip skins live.
+- **Reusable QA extended** (`scripts/cdp_parity_toggle_check.mjs`): now also asserts theme switching re-skins the resolved CSS custom properties and reverting restores the exact default look.
+
+### Verified (real Microsoft Edge, CDP :9222)
+- `cdp_parity_toggle_check.mjs` **PASS** (6/6): default `parity` hides all 4 advanced blocks; `super` reveals 4/4; `parity` re-hides 4/4; `studio-light` re-skins tokens (bg `#e7e4dd` vs default `#0c0d0f`); `superdaw` restores the exact default. Syntax + lint clean.
+- `go build ./pkg/ux/...` clean.
+
 ## [v3.35.0] - 2026-12-08
 ### Added — Parity-First Progressive Disclosure UI (customer-facing)
 Introduces the core UI/UX principle: the customer-facing console defaults to **competitor feature parity**, while our superior/unique capabilities are preserved but **hidden behind a toggle** — so the default UI is honest ("we do everything they do") and one switch reveals "…and much more". Nothing is deleted or regressed.

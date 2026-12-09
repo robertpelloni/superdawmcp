@@ -7,6 +7,8 @@
 //   1. Default view = "parity" (competitor baseline).
 //   2. In parity, every [data-tier="super"] block is actually hidden (display:none).
 //   3. setViewMode('super') reveals them; setViewMode('parity') hides them again.
+//   4. Theme / skin switching re-skins the design tokens and reverting restores
+//      the default look (the whitelabel / competitor-skin system).
 // It opens ONE fresh tab (never touches existing user tabs) and only reads state /
 // calls the page's own setViewMode — no destructive actions.
 //
@@ -20,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function connect(wsUrl) {
   const ws = new WebSocket(wsUrl);
-  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = (e) => rej(new Error('ws ' + (e.message || e))); });
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = (e) => rej(new Error(`ws ${e.message || e}`)); });
   let id = 0; const wait = new Map();
   ws.onmessage = (m) => {
     const msg = JSON.parse(m.data);
@@ -45,7 +47,10 @@ function visibleState() {
 }
 
 const failures = [];
-function check(cond, msg) { if (cond) console.log('  PASS  ' + msg); else { failures.push(msg); console.log('  FAIL  ' + msg); } }
+function check(cond, msg) {
+  if (cond) { console.log(`  PASS  ${msg}`); }
+  else { failures.push(msg); console.log(`  FAIL  ${msg}`); }
+}
 
 (async () => {
   // Open one fresh audit tab against the dashboard (never touches user tabs).
@@ -76,12 +81,24 @@ function check(cond, msg) { if (cond) console.log('  PASS  ' + msg); else { fail
     r = await c.send('Runtime.evaluate', { expression: `(${visibleState.toString()})()`, returnByValue: true }, sid);
     s = r.result.result.value;
     check(s.mode === 'parity' && s.hidden === s.total, `parity re-hides all (hidden=${s.hidden}/${s.total}, mode=${s.mode})`);
+
+    // 4. Theme / skin switching actually re-skins the design tokens (whitelabel /
+    //    competitor-skin system) — switching themes must change the resolved CSS
+    //    custom properties, and reverting must restore the exact default look.
+    const readTheme = `(() => { const cs = getComputedStyle(document.body); return { theme: document.body.getAttribute('data-theme'), bg: (cs.getPropertyValue('--bg-main')||'').trim() }; })()`;
+    let tr = await c.send('Runtime.evaluate', { expression: `setTheme('studio-light'); ${readTheme}`, returnByValue: true }, sid);
+    const lightv = tr.result.result.value;
+    await c.send('Runtime.evaluate', { expression: `setTheme('superdaw'); ${readTheme}`, returnByValue: true }, sid);
+    tr = await c.send('Runtime.evaluate', { expression: `${readTheme}`, returnByValue: true }, sid);
+    const darkv = tr.result.result.value;
+    check(lightv.theme === 'studio-light' && lightv.bg !== darkv.bg, `studio-light theme re-skins tokens (bg=${lightv.bg} vs ${darkv.bg})`);
+    check(darkv.theme === 'superdaw' && darkv.bg === '#0c0d0f', `superdaw default theme restored (bg=${darkv.bg})`);
   } finally {
     c.close();
     // Close only the audit tab we opened.
     await fetch(`${CDP}/json/close/${tgt.id}`);
   }
 
-  console.log(failures.length ? `\nRESULT: FAIL (${failures.length} defect(s))` : '\nRESULT: PASS (parity/super toggle behaves correctly)');
+  console.log(failures.length ? `\nRESULT: FAIL (${failures.length} defect(s))` : '\nRESULT: PASS (parity/super toggle + theme switching behave correctly)');
   process.exit(failures.length ? 1 : 0);
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });

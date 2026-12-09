@@ -38,6 +38,33 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 			--brand-logo: '⚡';
 			--brand-radius: 12px;
 		}
+
+		/* ===== Theme / skin profiles =====
+		   Each profile overrides the design tokens above so the whole console
+		   re-skins without touching layout. This is how we (a) match any competitor's
+		   palette/look and (b) ship co-branded white-label consoles. Default
+		   (no data-theme, or data-theme="superdaw") = the neon studio look. Swap
+		   tokens freely to mirror a competitor or a tenant's brand. */
+		body[data-theme="studio-light"] {
+			--bg-main: #e7e4dd; --bg-card: #f6f4f0; --bg-card-sub: #edeae3;
+			--border: #cbc6bb; --primary: #0b5fff; --secondary: #59616c;
+			--accent: #d2453a; --text-main: #20211f; --text-muted: #59616c;
+			--brand-accent: var(--primary); --brand-radius: 8px;
+		}
+		body[data-theme="flat-modern"] {
+			--bg-main: #0d0e11; --bg-card: #191b21; --bg-card-sub: #22242c;
+			--border: #2c2f39; --primary: #6366f1; --secondary: #8b90a3;
+			--accent: #22d3ee; --text-main: #eef0f5; --text-muted: #9a9fb0;
+			--brand-accent: var(--primary); --brand-radius: 16px;
+		}
+		body[data-theme="whitelabel-demo"] {
+			--bg-main: #0f1317; --bg-card: #192026; --bg-card-sub: #212a31;
+			--border: #2d3841; --primary: #f5a623; --secondary: #7b8895;
+			--accent: #ff6b6b; --text-main: #eef2f6; --text-muted: #8a97a3;
+			--brand-accent: var(--primary); --brand-radius: 20px;
+			--font-mono: 'SF Mono', 'Roboto Mono', Menlo, monospace;
+		}
+
 		* { box-sizing: border-box; margin: 0; padding: 0; }
 		body {
 			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -484,6 +511,12 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 				<input type="checkbox" id="super-mode-toggle" onchange="setViewMode(this.checked ? 'super' : 'parity')">
 				<span id="viewmode-label">Parity</span>
 			</label>
+			<select id="theme-select" class="select-box" style="padding: 4px 8px; font-size: 11px;" onchange="setTheme(this.value)" data-tooltip="Switch visual theme / competitor skin / white-label brand">
+				<option value="superdaw">⚡ SuperDAW</option>
+				<option value="studio-light">🎹 Studio Light</option>
+				<option value="flat-modern">⬡ Flat Modern</option>
+				<option value="whitelabel-demo">🏷️ White-Label Demo</option>
+			</select>
 			<button class="btn btn-danger" onclick="quitSuperDAW()" data-tooltip="Gracefully shutdown all SuperDAW MCP servers, TCP gateways and OSC bridges">🛑 Quit Server</button>
 		</div>
 	</header>
@@ -779,6 +812,21 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 			if (lbl) lbl.textContent = (mode === 'super') ? 'Super' : 'Parity';
 			var tog = document.getElementById('super-mode-toggle');
 			if (tog) tog.checked = (mode === 'super');
+		})();
+
+		/* Theme / skin switcher: re-skins via body[data-theme] token overrides. */
+		function setTheme(theme) {
+			document.body.setAttribute('data-theme', theme);
+			try { localStorage.setItem('superdaw-theme', theme); } catch (e) {}
+			var sel = document.getElementById('theme-select');
+			if (sel) sel.value = theme;
+		}
+		(function initTheme() {
+			var theme = 'superdaw'; // default: the SuperDAW neon studio look
+			try { theme = localStorage.getItem('superdaw-theme') || 'superdaw'; } catch (e) {}
+			document.body.setAttribute('data-theme', theme);
+			var sel = document.getElementById('theme-select');
+			if (sel) sel.value = theme;
 		})();
 
 		let cachedPlugins = {};
