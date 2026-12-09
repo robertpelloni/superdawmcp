@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [v3.37.0] - 2026-12-08
+### Changed — cross-surface parity + theme integrity (mobile `/remote` now matches the console)
+The mobile touch remote (`/remote`) had its own hard-coded palette and no parity/theme controls — the exact cross-surface drift the parity-first vision forbids. It now shares the **same design tokens + Parity/Super toggle + theme/white-label system** as the Master Console, so themes and progressive disclosure behave identically across surfaces.
+
+- **`pkg/ux/dashboard/remote.go`**: converted hard-coded colors to the shared `--bg-* / --primary / --border / --text-*` tokens (so every theme re-skins it); added `:root` tokens + the 4 theme profiles + `data-view`/`data-tier` parity CSS; added the Parity/Super toggle + theme switcher to the header; tagged the Sound Design Macros as `data-tier="super"` (advanced — hidden by default); added `setViewMode`/`setTheme` + parse-time restore (no flash). Baseline parity on mobile: Transport, VST3 Touch Inspector, plugin params.
+
+### Verified (real Microsoft Edge, CDP :9222)
+- **Cross-surface consistency confirmed** — the same `cdp_parity_toggle_check.mjs` passes on BOTH `/` (console) and `/remote` (mobile): parity hides all super blocks → super reveals → parity re-hides → `studio-light` re-skins tokens (`bg #e7e4dd` vs `#0c0d0f`) → `superdaw` restores the exact default. `go build ./pkg/ux/...` clean.
+
 ## [v3.36.0] - 2026-12-08
 ### Added — Theme / Skin / White-Label profile system (customer-facing)
 Extends the parity-first console with a **theme / skin / white-label profile system** — the mechanism that lets us look *visually identical to any competing product* (swap design tokens to mirror their palette/look) and ship **co-branded white-label consoles** for tenants, all without touching layout.

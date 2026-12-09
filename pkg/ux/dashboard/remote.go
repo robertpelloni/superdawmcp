@@ -16,31 +16,55 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 					<title>SuperDAW Mobile Remote</title>
 					<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 					<style>
+						/* Shared design tokens + theme/skin/whitelabel + parity system — same
+						   token names/values as the Master Console (ui.go) so themes + progressive
+						   disclosure stay identical across surfaces. */
+						:root {
+							--bg-main: #0c0d0f; --bg-card: #15181c; --bg-card-sub: #1e2228;
+							--border: #2a303c; --primary: #00ff88; --secondary: #00bcd4;
+							--accent: #ff4772; --text-main: #f0f4f8; --text-muted: #8b9bb4;
+							--brand-name: 'SuperDAW'; --brand-accent: var(--primary); --brand-logo: '⚡'; --brand-radius: 12px;
+						}
+						body[data-theme="studio-light"] { --bg-main: #e7e4dd; --bg-card: #f6f4f0; --bg-card-sub: #edeae3; --border: #cbc6bb; --primary: #0b5fff; --secondary: #59616c; --accent: #d2453a; --text-main: #20211f; --text-muted: #59616c; --brand-accent: var(--primary); --brand-radius: 8px; }
+						body[data-theme="flat-modern"] { --bg-main: #0d0e11; --bg-card: #191b21; --bg-card-sub: #22242c; --border: #2c2f39; --primary: #6366f1; --secondary: #8b90a3; --accent: #22d3ee; --text-main: #eef0f5; --text-muted: #9a9fb0; --brand-accent: var(--primary); --brand-radius: 16px; }
+						body[data-theme="whitelabel-demo"] { --bg-main: #0f1317; --bg-card: #192026; --bg-card-sub: #212a31; --border: #2d3841; --primary: #f5a623; --secondary: #7b8895; --accent: #ff6b6b; --text-main: #eef2f6; --text-muted: #8a97a3; --brand-accent: var(--primary); --brand-radius: 20px; }
+						body[data-view="parity"] [data-tier="super"] { display: none !important; }
 						* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-						body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-						.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-						.title { font-size: 20px; font-weight: 800; color: #38bdf8; letter-spacing: -0.5px; }
-						.status-badge { font-size: 11px; background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid #10b981; padding: 3px 8px; border-radius: 999px; }
-						.card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-						.card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: #94a3b8; letter-spacing: 1px; margin-bottom: 12px; }
+						body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-main); color: var(--text-main); margin: 0; padding: 16px; }
+						.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 8px; flex-wrap: wrap; }
+						.title { font-size: 20px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+						.status-badge { font-size: 11px; background: var(--bg-card-sub); color: var(--primary); border: 1px solid var(--primary); padding: 3px 8px; border-radius: 999px; }
+						.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--brand-radius); padding: 16px; margin-bottom: 16px; }
+						.card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 12px; }
 						.transport-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 						.btn { width: 100%; padding: 16px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; text-align: center; }
 						.play { background: #10b981; color: #000; }
 						.stop { background: #ef4444; color: #fff; }
 						.macro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-						.btn-macro { background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 12px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-						.select-box { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #475569; color: #f8fafc; border-radius: 6px; font-size: 14px; margin-bottom: 12px; outline: none; }
-						.param-row { background: rgba(0,0,0,0.25); border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+						.btn-macro { background: var(--bg-card-sub); color: var(--text-main); border: 1px solid var(--border); padding: 12px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+						.select-box { width: 100%; padding: 12px; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); border-radius: 6px; font-size: 14px; margin-bottom: 12px; outline: none; }
+						.param-row { background: var(--bg-card-sub); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
 						.param-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-						.fader { width: 100%; height: 36px; -webkit-appearance: none; background: #0f172a; border-radius: 18px; outline: none; }
-						.fader::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 36px; background: #38bdf8; border-radius: 50%; cursor: pointer; }
-						.badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #334155; color: #94a3b8; }
+						.fader { width: 100%; height: 36px; -webkit-appearance: none; background: var(--bg-main); border-radius: 18px; outline: none; }
+						.fader::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 36px; background: var(--primary); border-radius: 50%; cursor: pointer; }
+						.badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--bg-card-sub); color: var(--text-muted); }
+						.viewmode-toggle { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; font-size: 12px; color: var(--text-muted); }
 					</style>
 				</head>
-				<body>
+				<body data-view="parity" data-theme="superdaw">
 					<div class="header">
 						<div class="title">⚡ SuperDAW Remote</div>
 						<div class="status-badge" id="conn-status">Online</div>
+						<label class="viewmode-toggle" data-tooltip="Off = competitor parity. On = reveal advanced features.">
+							<input type="checkbox" id="super-mode-toggle" onchange="setViewMode(this.checked ? 'super' : 'parity')">
+							<span id="viewmode-label">Parity</span>
+						</label>
+						<select id="theme-select" class="select-box" style="width: auto; padding: 6px 8px; font-size: 11px; margin: 0;" onchange="setTheme(this.value)" data-tooltip="Switch theme / competitor skin / white-label brand">
+							<option value="superdaw">⚡ SuperDAW</option>
+							<option value="studio-light">🎹 Studio Light</option>
+							<option value="flat-modern">⬡ Flat Modern</option>
+							<option value="whitelabel-demo">🏷️ White-Label</option>
+						</select>
 					</div>
 
 					<!-- Transport Section -->
@@ -59,8 +83,8 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 							<option value="">Select plugin...</option>
 						</select>
 
-						<div class="card-title" style="margin-top: 8px;">Sound Design Macros</div>
-						<div class="macro-grid">
+						<div class="card-title" style="margin-top: 8px;" data-tier="super">Sound Design Macros</div>
+						<div class="macro-grid" data-tier="super">
 							<button class="btn-macro" onclick="triggerMobileMacro('brighten')">✨ Brighten</button>
 							<button class="btn-macro" onclick="triggerMobileMacro('warmth')">🔥 Warmth</button>
 							<button class="btn-macro" onclick="triggerMobileMacro('space')">🌌 Space Out</button>
@@ -194,6 +218,19 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 							loadMobilePlugin(activePluginName);
 						}
 
+						function setViewMode(mode) {
+							document.body.setAttribute('data-view', mode);
+							try { localStorage.setItem('superdaw-view-mode', mode); } catch (e) {}
+							var lbl = document.getElementById('viewmode-label'); if (lbl) lbl.textContent = (mode === 'super') ? 'Super' : 'Parity';
+							var tog = document.getElementById('super-mode-toggle'); if (tog) tog.checked = (mode === 'super');
+						}
+						function setTheme(theme) {
+							document.body.setAttribute('data-theme', theme);
+							try { localStorage.setItem('superdaw-theme', theme); } catch (e) {}
+							var sel = document.getElementById('theme-select'); if (sel) sel.value = theme;
+						}
+						// Restore persisted parity/theme at parse time (before paint) to avoid a flash.
+						(function(){ try { setViewMode(localStorage.getItem('superdaw-view-mode') || 'parity'); setTheme(localStorage.getItem('superdaw-theme') || 'superdaw'); } catch (e) {} })();
 						window.onload = initPlugins;
 					</script>
 				</body>
