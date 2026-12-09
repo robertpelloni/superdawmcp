@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [v3.37.1] - 2026-12-08
+### Changed — single source of truth for the theme/parity system (merge duplicate code paths)
+The design-token + theme/skin/white-label + parity CSS was duplicated inline in `ui.go` (console) and `remote.go` (mobile) — identical today, but destined to drift when one surface is edited and the other isn't. Consolidated into ONE shared const so a token/theme change re-skins every surface identically (cross-surface integrity by construction).
+
+- **`pkg/ux/dashboard/theme.go` (new):** `themeCSS` const holds the full shared appearance system (tokens, brand, 4 theme profiles, `data-view`/`data-tier` parity, super-hint, viewmode-toggle); `themeInject(html)` swaps each page's `/*__THEME__*/` marker for it (raw-string pages can't concat a const mid-literal). Layout-specific CSS stays per-page.
+- **`ui.go` + `remote.go`:** inline shared CSS replaced by the `/*__THEME__*/` marker; `fmt.Fprint(w, …)` wrapped as `fmt.Fprint(w, themeInject(…))`. Console/remote rendering is unchanged (verified).
+
+### Verified (real Edge CDP, cross-surface)
+- After the extraction, `cdp_parity_toggle_check.mjs` still PASSES on **both** `/` and `/remote` — pixel-identical rendering (parity hides/reveals super blocks, themes re-skin, default restores). `go build ./pkg/ux/...` clean.
+
 ## [v3.37.0] - 2026-12-08
 ### Changed — cross-surface parity + theme integrity (mobile `/remote` now matches the console)
 The mobile touch remote (`/remote`) had its own hard-coded palette and no parity/theme controls — the exact cross-surface drift the parity-first vision forbids. It now shares the **same design tokens + Parity/Super toggle + theme/white-label system** as the Master Console, so themes and progressive disclosure behave identically across surfaces.

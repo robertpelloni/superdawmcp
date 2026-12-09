@@ -8,7 +8,7 @@ import (
 // RegisterMobileRemote sets up a touch-friendly remote control interface on /remote
 func RegisterMobileRemote(mux *http.ServeMux) {
 	mux.HandleFunc("/remote", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `
+		fmt.Fprint(w, themeInject(`
 			<!DOCTYPE html>
 			<html lang="en">
 				<head>
@@ -16,19 +16,7 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 					<title>SuperDAW Mobile Remote</title>
 					<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 					<style>
-						/* Shared design tokens + theme/skin/whitelabel + parity system — same
-						   token names/values as the Master Console (ui.go) so themes + progressive
-						   disclosure stay identical across surfaces. */
-						:root {
-							--bg-main: #0c0d0f; --bg-card: #15181c; --bg-card-sub: #1e2228;
-							--border: #2a303c; --primary: #00ff88; --secondary: #00bcd4;
-							--accent: #ff4772; --text-main: #f0f4f8; --text-muted: #8b9bb4;
-							--brand-name: 'SuperDAW'; --brand-accent: var(--primary); --brand-logo: '⚡'; --brand-radius: 12px;
-						}
-						body[data-theme="studio-light"] { --bg-main: #e7e4dd; --bg-card: #f6f4f0; --bg-card-sub: #edeae3; --border: #cbc6bb; --primary: #0b5fff; --secondary: #59616c; --accent: #d2453a; --text-main: #20211f; --text-muted: #59616c; --brand-accent: var(--primary); --brand-radius: 8px; }
-						body[data-theme="flat-modern"] { --bg-main: #0d0e11; --bg-card: #191b21; --bg-card-sub: #22242c; --border: #2c2f39; --primary: #6366f1; --secondary: #8b90a3; --accent: #22d3ee; --text-main: #eef0f5; --text-muted: #9a9fb0; --brand-accent: var(--primary); --brand-radius: 16px; }
-						body[data-theme="whitelabel-demo"] { --bg-main: #0f1317; --bg-card: #192026; --bg-card-sub: #212a31; --border: #2d3841; --primary: #f5a623; --secondary: #7b8895; --accent: #ff6b6b; --text-main: #eef2f6; --text-muted: #8a97a3; --brand-accent: var(--primary); --brand-radius: 20px; }
-						body[data-view="parity"] [data-tier="super"] { display: none !important; }
+						/*__THEME__*/
 						* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 						body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-main); color: var(--text-main); margin: 0; padding: 16px; }
 						.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 8px; flex-wrap: wrap; }
@@ -48,7 +36,6 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 						.fader { width: 100%; height: 36px; -webkit-appearance: none; background: var(--bg-main); border-radius: 18px; outline: none; }
 						.fader::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 36px; background: var(--primary); border-radius: 50%; cursor: pointer; }
 						.badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--bg-card-sub); color: var(--text-muted); }
-						.viewmode-toggle { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; font-size: 12px; color: var(--text-muted); }
 					</style>
 				</head>
 				<body data-view="parity" data-theme="superdaw">
@@ -235,6 +222,6 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 					</script>
 				</body>
 			</html>
-		`)
+		`))
 	})
 }
