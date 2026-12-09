@@ -75,3 +75,23 @@
 ## 2026-12-06 (sanitization pass — commit 637a117)
 - [x] **Mobile suite validation (jest + tsc)** — CLOSED 2026-12-06 (`4749640`). Root cause of the "registry stall" was Node IPv6 preference on broken IPv6 (`NODE_OPTIONS=--dns-result-order=ipv4first`, persisted user-level). Suite ran and caught 3 layers of bugs (my duplicate-import regression in App.tsx, missing master-volume feature in useMcp now wired to `superdaw_set_mixer`, stale-TS Slider type-read fixed via declaration merge). Verified: tsc 0 errors, jest 2/2 suites + 2/2 tests.
 - [x] Integrate unique commit from `origin/dynamic-schemas-submodules-…` (f739378 → cherry-picked as `637a117`: App.tsx Mixer/Plugins routes; everything else already on main). Branch fully integrated.
+
+## UI: merge duplicated theme/parity CSS into one shared const (BLOCKING for cross-surface integrity)
+**Context:** the design-token + theme/skin/white-label + parity-visibility CSS is currently duplicated
+inline in `pkg/ux/dashboard/ui.go` (Master Console, `:root` → `.viewmode-toggle`, lines ~18–108) and
+`pkg/ux/dashboard/remote.go` (mobile remote). It is identical today (verified cross-surface) but will
+DRIFT if one surface is edited and the other isn't — the exact "NOT visually identical across surfaces"
+defect the parity-first vision forbids.
+**Fix (do it all-or-nothing — partial is worse than none):**
+1. Create `pkg/ux/dashboard/theme.go` with `const themeCSS` = the shared `:root` tokens + brand tokens +
+   `data-theme` overrides + `data-view`/`data-tier` parity + super-hint + viewmode-toggle CSS, and
+   `func themeInject(html string) string` = `strings.Replace(html, "/*__THEME__*/", themeCSS, 1)`.
+2. In BOTH `ui.go` and `remote.go`: replace the inline shared CSS block with `/*__THEME__*/`, and wrap the
+   serve call `fmt.Fprint(w, ...)` as `fmt.Fprint(w, themeInject(...))` (add the closing `)` at the raw-string end).
+3. Extract the shared `setViewMode`/`setTheme` JS into `themeJS` the same way (note: the console's
+   `setViewMode` also toggles OFFLINE PILL / DISABLE-HINT, so keep those extras in a thin per-page wrapper).
+4. Verify with `scripts/cdp_parity_toggle_check.mjs` on BOTH `/` and `/remote` (parity hides/reveals, theme
+   re-skins, default restores) — rendering must be pixel-identical after extraction. Revert if it regresses.
+**Why deferred:** partial consolidation (one page on the const, one inline) causes silent divergence, and
+the full extraction edits a 1549-line tested raw string; deferred to a focused session rather than risk a
+late regression on the verified console. Both surfaces are currently consistent, so no live defect.

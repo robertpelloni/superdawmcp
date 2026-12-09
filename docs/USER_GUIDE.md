@@ -68,7 +68,22 @@ Once connected, your AI assistant will have access to hundreds of DAW control to
 ### Dynamic Tools Dispatch
 Thanks to the dynamic schema system, specialized commands native to specific DAWs (e.g., triggering scenes in Ableton, executing custom actions in REAPER) are automatically parsed and routed via generic dispatch. You don't need to configure anything extra to use them!
 
-## 5. Troubleshooting
+## 5. User Interface: Parity View, Themes & White-Label
+
+The Master Console (`/`) and the mobile touch remote (`/remote`) share one design-token + disclosure system, so themes and control visibility behave identically on every surface.
+
+### Parity vs. Super view (progressive disclosure)
+- The **Parity / Super** toggle (top-right of the console, and in the `/remote` header) switches between:
+  - **Parity (default):** the clean, competitor-matching baseline — transport, instruments, clip editor, the simple/auto mode. Nothing extra is shown.
+  - **Super:** reveals SuperDAW's unique, advanced capabilities (Artistic UI Designer, Sound Design Macros, research & 3D surfaces) without removing anything.
+- Advanced blocks are tagged and hidden in Parity view, so the default screen matches established DAW tools with zero friction. Your choice is remembered between sessions.
+
+### Themes, skins & white-label branding
+- The **theme switcher** (`⚡ SuperDAW` dropdown) re-skins the whole app live: `⚡ SuperDAW` (default neon), `🎹 Studio Light` (light, professional), `⬡ Flat Modern` (dark, distraction-free), and `🏷️ White-Label` (tenant demo).
+- Theming runs on shared CSS variables (colors, accent, corner radius, font). **White-label** deployments swap only those variables — brand name, accent color, radius, font — so a tenant gets their own look with no code changes and no regressed features.
+- The mobile remote uses the same tokens and theme switcher, so a theme selected on one surface applies to all.
+
+## 6. Troubleshooting
 
 - **Connection Issues:** Ensure the DAW agent is running and listening on the correct ports (default OSC: 11000/11001).
 - **Missing Tools:** Check the `data/schemas/` directory to verify that the JSON schemas are present and properly formatted.
