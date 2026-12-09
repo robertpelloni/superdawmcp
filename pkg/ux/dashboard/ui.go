@@ -26,6 +26,17 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 			--text-main: #f0f4f8;
 			--text-muted: #8b9bb4;
 			--font-mono: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+
+			/* ===== Whitelabel / Brand design tokens =====
+			   Swap these (or override via [data-brand="..."] selectors) to re-skin the
+			   console for a white-labeled or co-branded deployment without touching
+			   layout. --brand-accent drives the highlight color; --brand-name / 
+			   --brand-logo feed the header. This is the theming seam that lets us
+			   match any competitor's palette or ship a branded console. */
+			--brand-name: 'SuperDAW';
+			--brand-accent: var(--primary);
+			--brand-logo: '⚡';
+			--brand-radius: 12px;
 		}
 		* { box-sizing: border-box; margin: 0; padding: 0; }
 		body {
@@ -35,6 +46,38 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 			padding: 20px;
 			min-height: 100vh;
 			line-height: 1.5;
+		}
+
+		/* ===== Parity / Super view-mode system =====
+		   Default view = "parity": show only feature parity with competitor DAW
+		   remotes. Our superior + unique features are tagged data-tier="super" and
+		   HIDDEN until the operator flips the Super switch. This keeps the default
+		   UI honest ("we do everything they do") while one toggle reveals "...and
+		   much more". See the header toggle + setViewMode(). */
+		body[data-view="parity"] [data-tier="super"] {
+			display: none !important;
+		}
+		/* Subtle affordance so parity mode doesn't look broken when advanced
+		   features are hidden — one badge announces the hidden depth. */
+		.super-hint {
+			display: none;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 10px;
+			border: 1px dashed var(--border);
+			border-radius: var(--brand-radius);
+			color: var(--text-muted);
+			font-size: 11px;
+		}
+		body[data-view="parity"] .super-hint {
+			display: inline-flex;
+		}
+		.viewmode-toggle {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			cursor: pointer;
+			user-select: none;
 		}
 
 		/* Tooltip styling */
@@ -436,6 +479,11 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 			<button class="btn btn-secondary" onclick="callMcp('superdaw_load_session', {})" data-tooltip="Restore studio state from saved JSON file">📂 Load Session</button>
 			<a href="/remote" target="_blank" class="btn btn-subtle" data-tooltip="Open dedicated touch-optimized remote control for mobile/tablet">📱 Mobile Remote</a>
 			<a href="/obs" target="_blank" class="btn btn-subtle" data-tooltip="Clean, transparent stream overlay HUD for OBS Studio">📺 OBS Overlay</a>
+			<!-- Parity/Super switch: default = competitor parity (advanced hidden). -->
+			<label class="viewmode-toggle btn btn-subtle" data-tooltip="Off = competitor feature parity. On = reveal SuperDAW's superior & unique features.">
+				<input type="checkbox" id="super-mode-toggle" onchange="setViewMode(this.checked ? 'super' : 'parity')">
+				<span id="viewmode-label">Parity</span>
+			</label>
 			<button class="btn btn-danger" onclick="quitSuperDAW()" data-tooltip="Gracefully shutdown all SuperDAW MCP servers, TCP gateways and OSC bridges">🛑 Quit Server</button>
 		</div>
 	</header>
