@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [v3.35.0] - 2026-12-08
+### Added — Parity-First Progressive Disclosure UI (customer-facing)
+Introduces the core UI/UX principle: the customer-facing console defaults to **competitor feature parity**, while our superior/unique capabilities are preserved but **hidden behind a toggle** — so the default UI is honest ("we do everything they do") and one switch reveals "…and much more". Nothing is deleted or regressed.
+
+- **Parity/Super view-mode system** (`pkg/ux/dashboard/ui.go`): `body[data-view]` + a header toggle + `data-tier="super"` feature tags. Default `parity` hides the advanced blocks via CSS; `setViewMode('super')` reveals them. Persists in `localStorage`.
+- **Feature-tier tagging**: advanced/unique sections tagged `data-tier="super"` and hidden by default — Audio Patching/Routing Matrix (S4), Generative AI + Euclidean (S5), Arrangement Timeline (S6), and the multi-user Studio Jam badge. Baseline parity (visible by default): Transport/Link, VST3 Plugin Inspector, Mixer/Track creation, Performance Keyboard.
+- **Whitelabel brand design tokens** (`:root`): `--brand-name/accent/logo/radius` — the theming seam for co-branded/white-labeled re-skins and competitor palette matching without touching layout.
+
+### Added — real-browser QA for the toggle
+- `scripts/cdp_parity_toggle_check.mjs`: drives live Edge CDP to **assert the toggle's behavior** (default=parity, super blocks hidden; `super` reveals; `parity` re-hides). Opens one fresh tab, read-only + calls the page's own `setViewMode`.
+
+### Verified (real Microsoft Edge, CDP :9222)
+- `scripts/cdp_dashboard_audit.mjs`: dashboard renders with **zero console errors / uncaught exceptions / real network failures** (only the intended 400/404 from deliberate bad-input probes). New toggle JS runs clean.
+- `scripts/cdp_parity_toggle_check.mjs`: **PASS** — default `parity` hides all 4 advanced blocks; `super` reveals 4/4; `parity` re-hides 4/4.
+- `go build` clean. (Muse.ai cross-agent audit N/A — no SuperDAW/Muse tab in the open Edge tabs, which belong to other projects; per guardrail, nothing dispatched into unrelated threads.)
+
+### Next (parity-first UI roadmap)
+Mobile (RN) parity + toggle, competitor-matched skins/profiles, multi-variant layouts (compact/guided/command-driven), white-label tenant theming, and frequency/criticality-ordered navigation — tracked in `ROADMAP.md`.
+
 ## [v3.34.0] - 2026-12-08
 ### Added — MCP tool-contract regression tests (`pkg/mcp`, was untested)
 - `pkg/mcp/protocol_test.go`: validates the client-facing tool manifest — 34 tools, no duplicate names, `superdaw_` prefix, non-empty descriptions, `type:object` schemas, every `required` field declared in `properties`, every property typed. This guards the historical schema-drift bug class (duplicate tool / inconsistent required fields) that dispatch tests in `cmd/superdaw` can't catch. Also round-trips the JSON-RPC request/response envelopes (stable wire format + opaque `params` passthrough). Both tests PASS; manifest is currently healthy (no schema bugs found).

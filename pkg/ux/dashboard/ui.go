@@ -474,7 +474,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 		</div>
 		<div class="header-actions">
 			<span class="badge badge-success" data-tooltip="Active daemon instance version">v3.30.0 Active</span>
-			<span class="badge badge-online" id="jam-status-badge" data-tooltip="Real-time multi-user studio collaboration session with LWW parameter sync">👥 Studio Jam: 1 Peer</span>
+			<span class="badge badge-online" id="jam-status-badge" data-tier="super" data-tooltip="Real-time multi-user studio collaboration session with LWW parameter sync">👥 Studio Jam: 1 Peer</span>
 			<button class="btn btn-primary" onclick="callMcp('superdaw_save_session', {})" data-tooltip="Save studio session state (routing, clips, patches) to JSON">💾 Save Session</button>
 			<button class="btn btn-secondary" onclick="callMcp('superdaw_load_session', {})" data-tooltip="Restore studio state from saved JSON file">📂 Load Session</button>
 			<a href="/remote" target="_blank" class="btn btn-subtle" data-tooltip="Open dedicated touch-optimized remote control for mobile/tablet">📱 Mobile Remote</a>
@@ -674,7 +674,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 		</section>
 
 		<!-- SECTION 4: Virtual Audio Patching & Jack Routing Matrix -->
-		<section class="card col-6">
+		<section class="card col-6" data-tier="super">
 			<div class="card-header">
 				<h2 class="card-title">🔌 Audio Patching & Inter-DAW Routing</h2>
 				<span class="badge" data-tooltip="Jack / ReRoute virtual audio cables">Routing Graph</span>
@@ -692,7 +692,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 		</section>
 
 		<!-- SECTION 5: Generative AI Stems & Euclidean Pattern Creator -->
-		<section class="card col-6">
+		<section class="card col-6" data-tier="super">
 			<div class="card-header">
 				<h2 class="card-title">🤖 Generative AI & Euclidean Engine</h2>
 				<span class="badge" data-tooltip="Algorithmic stem generation & Spleeter stem separator">Neural DSP</span>
@@ -717,7 +717,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 		</section>
 
 		<!-- SECTION 6: Live Arrangement Timeline & Session View -->
-		<section class="card col-6">
+		<section class="card col-6" data-tier="super">
 			<div class="card-header">
 				<h2 class="card-title">📊 Live Arrangement Timeline</h2>
 				<span class="badge" data-tooltip="Real-time timeline feedback broadcast via OSC">Live Session</span>
@@ -758,6 +758,29 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 	</footer>
 
 	<script>
+		/* ===== Parity/Super view-mode control =====
+		   Default = "parity": competitor feature parity (our advanced/unique features
+		   hidden). "super" reveals the full SuperDAW feature set. The choice persists
+		   in localStorage so it sticks across reloads. (Maps to the spec's
+		   standard/advanced progressive-disclosure modes.) */
+		function setViewMode(mode) {
+			document.body.setAttribute('data-view', mode);
+			try { localStorage.setItem('superdaw-view-mode', mode); } catch (e) {}
+			var lbl = document.getElementById('viewmode-label');
+			if (lbl) lbl.textContent = (mode === 'super') ? 'Super' : 'Parity';
+			var tog = document.getElementById('super-mode-toggle');
+			if (tog) tog.checked = (mode === 'super');
+		}
+		(function initViewSetMode() {
+			var mode = 'parity'; // default: competitor parity
+			try { mode = localStorage.getItem('superdaw-view-mode') || 'parity'; } catch (e) {}
+			document.body.setAttribute('data-view', mode);
+			var lbl = document.getElementById('viewmode-label');
+			if (lbl) lbl.textContent = (mode === 'super') ? 'Super' : 'Parity';
+			var tog = document.getElementById('super-mode-toggle');
+			if (tog) tog.checked = (mode === 'super');
+		})();
+
 		let cachedPlugins = {};
 		let activePlugin = "";
 		let activeCategoryFilter = "all";
