@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [v3.37.3] - 2026-12-08
+### QA — CDP console/network + affordance defect audits (Master Directive §4.1 / §3A)
+Added two reusable Edge-CDP audit harnesses and ran them against both UI routes:
+
+- **`scripts/cdp_console_audit.mjs` (new):** attaches `Runtime` + `Log` + `Network` listeners per route and reports any console error/warning, uncaught exception, or `4xx`/`5xx` request — the directive's blocking-defect class. **PASS** on `/` and `/remote`: 0 console/network defects.
+- **`scripts/cdp_affordance_audit.mjs` (new):** scans each route's DOM for dead links (`href="#"`/`""`/none), empty `onclick` handlers, and disabled controls with no tooltip/title explaining *why* — the directive's "zero-ambiguity affordances / no silent no-ops" class. **PASS** on `/` and `/remote`: 0 dead/ambiguous affordances.
+
+Both open a dedicated tab (`PUT /json/new`, never touching user tabs), listen, reload, and close only their own tab.
+
 ## [v3.37.2] - 2026-12-08
 ### Testing — instrument-loading logic verified against a mocked Live API
 The instrument-load path (`/superdaw/track/instrument` → `_cmd_track_instrument` queue → `update_display` → `_process_pending_instruments`) only executes inside Ableton's GUI (its C++ `Live` module), so it can't be exercised headlessly. Added a standalone test that drives the **actual shipped logic** against a mocked Live 10 browser (`instruments`/`drums` roots, `.children`, `.name`, `.is_loadable`, `browser.load_item`).
