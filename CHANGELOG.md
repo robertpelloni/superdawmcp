@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [v3.37.2] - 2026-12-08
+### Testing — instrument-loading logic verified against a mocked Live API
+The instrument-load path (`/superdaw/track/instrument` → `_cmd_track_instrument` queue → `update_display` → `_process_pending_instruments`) only executes inside Ableton's GUI (its C++ `Live` module), so it can't be exercised headlessly. Added a standalone test that drives the **actual shipped logic** against a mocked Live 10 browser (`instruments`/`drums` roots, `.children`, `.name`, `.is_loadable`, `browser.load_item`).
+
+- **`scripts/test_instrument_loading.py` (new):** 7 checks all PASS — name match (`operator`→`Operator`), `device_map` translation (`drums`→`Drum Rack`), substring search, recursion into a folder's children (`sub device`→`Nested Sub Device`), not-found → no load, and queue-drained after processing. The test's import of `SuperDAW.py` also validates the shipped script parses/imports cleanly (mocking `Live` + `_Framework`).
+
+This substantially de-risks the P1 "instrument loading" item: the traversal/matching/`load_item` logic is proven correct without a running DAW. Only the real-DWA end-to-end (`browser.load_item` actually instantiating the device on the selected track) still wants one live confirmation in Ableton.
+
 ## [v3.37.1] - 2026-12-08
 ### Changed — single source of truth for the theme/parity system (merge duplicate code paths)
 The design-token + theme/skin/white-label + parity CSS was duplicated inline in `ui.go` (console) and `remote.go` (mobile) — identical today, but destined to drift when one surface is edited and the other isn't. Consolidated into ONE shared const so a token/theme change re-skins every surface identically (cross-surface integrity by construction).
