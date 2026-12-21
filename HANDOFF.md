@@ -1,3 +1,23 @@
+# Session Handoff — v3.37.4 re-verify loop (2026-12-21, all-Edge-CDP PASS, no changes)
+
+## What changed this loop
+- No source changes: tree already at `b72ca7a` (v3.37.4), `origin/main` in sync after fetch, working tree clean apart from pre-existing untracked `fleet-report-entry-*.md` files (left in place).
+- Re-verified green: `go build ./pkg/... ./cmd/...` clean, `go test ./pkg/mcp/... ./pkg/ux/...` pass, secrets scan clean (no passwords/keys/tokens in `pkg/`, `cmd/`, `docs/`).
+- Real-Edge CDP `:9222` vs `localhost:8081` (server `--headless`, graceful `/api/quit` shutdown): one-UI parity PASS (6/6), console/network PASS (0 defects, `/` + `/remote`), affordance PASS (0 defects). Only log line is the known benign no-DAW Bitwig dial refusal.
+- Muse.ai sweep still blocked: Edge holds only `(2) Chat - Bobbi` (generic thread), Omnifeed, LiquidGov, UnitedBeats admin — no SuperDAW project thread, so nothing was posted per the unrelated-thread guardrail. Needs Robert to identify/create the project thread.
+
+## Coverage / triage
+- `P0`: none. Blocking-defect classes fully green this loop.
+- `P1`: dual-agent Muse.ai external sweep + multi-model consensus (blocked on Robert, unchanged).
+- `P2`: `pkg/vst/libvst3` bring-up (gated), multi-instance clustering, ~150 untracked fleet-report root files.
+
+## Next
+1. Nothing to commit/push (no changes; v3.37.4 already on `origin/main`).
+2. Muse.ai project-thread sweep (blocked on Robert).
+3. `libvst3` SDK bring-up + clustering (long-horizon).
+
+---
+
 # Session Handoff — v3.37.4 loop (2026-12-21, one-UI VERIFIED + upstream sync)
 
 ## What changed this loop
