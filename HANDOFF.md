@@ -1,3 +1,87 @@
+# Session Handoff — 2026-12-21 loop 29m (shell recovered, live gates green, no code changes)
+
+## What changed this loop
+- No source changes. Shell recovered via escalated execution; `git fetch origin` clean — `main` in sync with `origin/main` (`bc8632c`), 4 local/AI branches unchanged.
+- Live gates green: `go build ./pkg/... ./cmd/...` clean; `go test ./pkg/mcp/... ./pkg/ux/...` pass (`pkg/mcp` ok, dashboard has no test files); server ran headless on `:8081` and quit gracefully via `/api/quit` 200.
+- Real-Edge CDP `:9222`: console audit PASS (`/` + `/remote`, 0 defects), affordance audit PASS (0 defects), one-UI probe PASS on both routes (`data-view="one-ui"`, 0 hidden tier blocks, sections `collab/routing/generative/arrangement` on `/`, `macros` on `/remote`; `studio-light` re-skins `#e7e4dd` vs `#0c0d0f` and `superdaw` restores exactly).
+- Finding: `scripts/cdp_parity_toggle_check.mjs` FAILS stale (no `Page.reload`, expects old super blocks; got `mode=null`, `total=0`, then FATAL on theme read) while the live behavior it claims to check is correct per probe + console/affordance PASS. Script needs a one-UI update (reload + zero-super-block expectation + static `data-view` on `/` body). No product edit made for it this loop.
+- Secrets scan clean via repo search (`pkg/`, `cmd/`, `docs/` — 0 matches). `VERSION.md` 3.37.4 unchanged.
+- Muse.ai sweep still blocked: Edge holds only Emperor Musk Bot + `about:blank` tabs — no SuperDAW project thread, so nothing posted; multi-model consensus needs Robert to name/create the thread.
+
+## Coverage / triage
+- `P0`: none. Blocking-defect classes green this loop.
+- `P1`: dual-agent Muse.ai external sweep + multi-model consensus (blocked on Robert, unchanged); parity-script one-UI update (stale QA, not product).
+- `P2`: `pkg/vst/libvst3` bring-up (gated), multi-instance clustering, ~150 untracked `fleet-report-entry-*.md` + `fleet-cycle-*.md` + `scripts/cdp_muse_identify.mjs` left in place (not deleted).
+
+## Next
+1. Commit + push this `HANDOFF.md` entry (checks green, per ladder).
+2. Update `scripts/cdp_parity_toggle_check.mjs` for one-UI (reload + zero-block expectation).
+3. Muse.ai project-thread sweep once Robert names the thread; `libvst3` SDK + clustering (long-horizon).
+
+---
+
+# Session Handoff — 2026-12-21 loop 29m (shell down, static-only, no changes)
+
+## What changed this loop
+- No source changes. Static-only re-verify: One-UI intact (`theme.go` `[data-tier]` no-hide, `remote.go`/`ui.go` `data-view="one-ui"` + `setViewMode` shim); routes confirmed (`/`, `/remote`, `/obs`, `/ws`, `/api/call`, `/api/plugins`, `/api/quit`, `/api/` 404 JSON); `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4.
+- Secrets scan clean via repo search (`pkg/`, `cmd/`, `docs/` — 0 matches).
+- Portfolio tiers confirmed: Tier 1 core Go daemon + `pkg/ux/dashboard` + `cmd/superdaw`; Tier 2 `mobile/` RN remote + CDP scripts; Tier 3 `third_party/*` reference-staging submodules (no build cycles) + `libvst3` gated + clustering.
+- Edge `:9222` via fetch: only unrelated tabs (Emperor Musk Bot Command Center on 127.0.0.1:5002, about:blank) — no SuperDAW Muse.ai project thread, so nothing posted.
+
+## Blocked (shell down)
+- `git fetch/pull`, submodule sync, branch reconciliation, `go build/test`, live Edge CDP crawl, commit/push — shell tool reports `sandbox enforcement unavailable: windows_elevated setup_required` (retries forbidden). No commits made per ladder.
+- Muse.ai project-thread sweep + multi-model consensus — needs Robert to name/create the SuperDAW thread.
+
+## Next
+1. Re-run live gates when shell recovers, then commit/push only if green.
+2. Muse.ai sweep once thread is named.
+3. `libvst3` SDK + clustering (long-horizon).
+
+---
+
+# Session Handoff — 2026-12-21 loop-29m continuation (shell down, static manifest built, no changes)
+
+## What changed this continuation
+- No source changes. Static-only: route manifest built from `pkg/ux/dashboard/dashboard.go` + `remote.go` (`/`, `/remote`, `/obs`, `/ws`, `/api/call`, `/api/plugins`, `/api/quit`, `/api/` 404 JSON); tool manifest confirmed via `cmd/superdaw/main.go` + `pkg/mcp/protocol.go` (34 tools + `superdaw_dsl_*` dynamic-schema path).
+- Submodule state confirmed reference-staging by design (33 entries in `.gitmodules`, Tier 3, no build cycles).
+- Edge `:9222` re-checked via fetch: tabs are generic Muse, Tampermonkey, Omnifeed x2, UnitedBeats admin — no SuperDAW project thread, so nothing posted.
+- Secrets + one-UI static checks preserved from prior pass (clean, intact).
+
+## Still blocked
+- `git fetch/pull`, submodule sync, branch reconciliation, `go build/test`, live Edge CDP crawl, commit/push — shell down (`sandbox enforcement unavailable`).
+- Muse.ai project-thread sweep + multi-model consensus — needs Robert to name/create the SuperDAW thread.
+
+## Next
+1. Re-run live gates when shell recovers, then commit/push only if green.
+2. Muse.ai sweep once thread is named.
+3. `libvst3` SDK + clustering (long-horizon).
+
+---
+
+# Session Handoff — 2026-12-21 loop (shell down, static-only re-verify, no changes)
+
+## What changed this loop
+- No source changes. Static inspection only: One-UI enforcement intact in tree (`pkg/ux/dashboard/theme.go` no-hide `[data-tier]`, `ui.go`/`remote.go` `data-view="one-ui"` + `data-section` anchors + `setViewMode` compat shim).
+- Secrets scan clean via repo search (`pkg/`, `cmd/`, `docs/` — 0 matches for password/api-key/secret/private-key patterns).
+- Portfolio tiers confirmed: Tier 1 `superdaw-mcp` core (Go daemon + `pkg/ux/dashboard` + `cmd/superdaw`); Tier 2 `mobile/` RN remote + scripts/CDP harnesses; Tier 3 `third_party/*` reference-staging submodules (uninitialized by design, no build cycles) + `libvst3` gated bring-up + clustering.
+- Gap extraction: no new gaps; open items remain `TODO.md` distributed clustering, `libvst3` SDK bring-up, dual-agent Muse.ai sweep.
+
+## Blocked (shell down)
+- `git fetch/pull`, submodule sync, branch reconciliation, `go build/test`, live Edge CDP crawl, commit/push — blocked (powershell tool: `sandbox enforcement unavailable: windows_elevated setup_required`; retries forbidden per tool guidance). No commits made per ladder.
+- Edge `:9222` reachable via fetch: tabs are generic `Chat — Bobbi` (muse.ai), Omnifeed x2, UnitedBeats admin, Tampermonkey — no SuperDAW project thread, so nothing posted per unrelated-thread guardrail. Multi-model consensus still needs Robert to identify/create the project thread.
+
+## Coverage / triage
+- `P0`: none proven (no live build/test/CDP this loop; static code matches last verified v3.37.4 green).
+- `P1`: Muse.ai external sweep + multi-model consensus (blocked on Robert, unchanged).
+- `P2`: `libvst3` bring-up, clustering, untracked `fleet-report-entry-*.md` files (left in place).
+
+## Next
+1. Re-run live gates when shell recovers: `go build ./pkg/... ./cmd/...`, `go test ./pkg/mcp/... ./pkg/ux/...`, real-Edge CDP parity/console/affordance on `/` + `/remote`, then commit/push only if green.
+2. Muse.ai project-thread sweep (blocked on Robert).
+3. `libvst3` SDK + clustering (long-horizon).
+
+---
+
 # Session Handoff — v3.37.4 re-verify loop (2026-12-21, all-Edge-CDP PASS, no changes)
 
 ## What changed this loop
