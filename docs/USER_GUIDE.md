@@ -68,15 +68,13 @@ Once connected, your AI assistant will have access to hundreds of DAW control to
 ### Dynamic Tools Dispatch
 Thanks to the dynamic schema system, specialized commands native to specific DAWs (e.g., triggering scenes in Ableton, executing custom actions in REAPER) are automatically parsed and routed via generic dispatch. You don't need to configure anything extra to use them!
 
-## 5. User Interface: Parity View, Themes & White-Label
+## 5. User Interface: One UI, Themes & White-Label
 
-The Master Console (`/`) and the mobile touch remote (`/remote`) share one design-token + disclosure system, so themes and control visibility behave identically on every surface.
+The Master Console (`/`) and the mobile touch remote (`/remote`) share one design-token system, so themes behave identically on every surface. There is one interface: every section (transport, plugin inspector, mixer, routing, generative, arrangement, performance) is always visible, ordered by frequency of use.
 
-### Parity vs. Super view (progressive disclosure)
-- The **Parity / Super** toggle (top-right of the console, and in the `/remote` header) switches between:
-  - **Parity (default):** the clean, competitor-matching baseline — transport, instruments, clip editor, the simple/auto mode. Nothing extra is shown.
-  - **Super:** reveals SuperDAW's unique, advanced capabilities (Artistic UI Designer, Sound Design Macros, research & 3D surfaces) without removing anything.
-- Advanced blocks are tagged and hidden in Parity view, so the default screen matches established DAW tools with zero friction. Your choice is remembered between sessions.
+### One UI (Dec 18 FINAL ruling: no mode toggle)
+- No Parity/Super toggle exists. Advanced capabilities (audio routing matrix, generative AI + Euclidean, arrangement timeline, Studio Jam, Sound Design Macros) live on the same surface as the baseline, organized with sections and anchors — organizing is not hiding.
+- Your theme choice is remembered between sessions; there is no view-mode choice to remember.
 
 ### Themes, skins & white-label branding
 - The **theme switcher** (`⚡ SuperDAW` dropdown) re-skins the whole app live: `⚡ SuperDAW` (default neon), `🎹 Studio Light` (light, professional), `⬡ Flat Modern` (dark, distraction-free), and `🏷️ White-Label` (tenant demo).
@@ -85,6 +83,6 @@ The Master Console (`/`) and the mobile touch remote (`/remote`) share one desig
 
 ## 6. Troubleshooting
 
-- **Connection Issues:** Ensure the DAW agent is running and listening on the correct ports (default OSC: 11000/11001).
+- **Connection Issues:** Ensure the DAW agent is running and listening on the correct ports. Dashboard: `127.0.0.1:8081`. Daemon listen ports: OSC `0.0.0.0:12001`, TCP gateway `127.0.0.1:12002`, audio router `127.0.0.1:12000`. Per-DAW agent legs differ — e.g. Ableton Live OSC `127.0.0.1:11000/11001` (`NewAbletonDriver`), Logic `12100/12101`. If the console loads but a DAW doesn't respond, check that DAW's leg, not the daemon ports.
 - **Missing Tools:** Check the `data/schemas/` directory to verify that the JSON schemas are present and properly formatted.
 - **Latency:** SuperDAW is highly optimized (tool dispatch < 0.2ms). If you experience latency, check your system's audio buffer size or network routing.

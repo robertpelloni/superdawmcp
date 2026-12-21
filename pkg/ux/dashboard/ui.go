@@ -410,17 +410,12 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 			<p>Unified Multi-DAW Orchestration, VST3 Discovery & Neural Stem Engine</p>
 		</div>
 		<div class="header-actions">
-			<span class="badge badge-success" data-tooltip="Active daemon instance version">v3.30.0 Active</span>
-			<span class="badge badge-online" id="jam-status-badge" data-tier="super" data-tooltip="Real-time multi-user studio collaboration session with LWW parameter sync">👥 Studio Jam: 1 Peer</span>
+			<span class="badge badge-success" data-tooltip="Active daemon instance version">v3.37.4 Active</span>
+			<span class="badge badge-online" id="jam-status-badge" data-section="collab" data-tooltip="Real-time multi-user studio collaboration session with LWW parameter sync">👥 Studio Jam: 1 Peer</span>
 			<button class="btn btn-primary" onclick="callMcp('superdaw_save_session', {})" data-tooltip="Save studio session state (routing, clips, patches) to JSON">💾 Save Session</button>
 			<button class="btn btn-secondary" onclick="callMcp('superdaw_load_session', {})" data-tooltip="Restore studio state from saved JSON file">📂 Load Session</button>
 			<a href="/remote" target="_blank" class="btn btn-subtle" data-tooltip="Open dedicated touch-optimized remote control for mobile/tablet">📱 Mobile Remote</a>
 			<a href="/obs" target="_blank" class="btn btn-subtle" data-tooltip="Clean, transparent stream overlay HUD for OBS Studio">📺 OBS Overlay</a>
-			<!-- Parity/Super switch: default = competitor parity (advanced hidden). -->
-			<label class="viewmode-toggle btn btn-subtle" data-tooltip="Off = competitor feature parity. On = reveal SuperDAW's superior & unique features.">
-				<input type="checkbox" id="super-mode-toggle" onchange="setViewMode(this.checked ? 'super' : 'parity')">
-				<span id="viewmode-label">Parity</span>
-			</label>
 			<select id="theme-select" class="select-box" style="padding: 4px 8px; font-size: 11px;" onchange="setTheme(this.value)" data-tooltip="Switch visual theme / competitor skin / white-label brand">
 				<option value="superdaw">⚡ SuperDAW</option>
 				<option value="studio-light">🎹 Studio Light</option>
@@ -617,7 +612,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 		</section>
 
 		<!-- SECTION 4: Virtual Audio Patching & Jack Routing Matrix -->
-		<section class="card col-6" data-tier="super">
+		<section class="card col-6" id="section-routing" data-section="routing">
 			<div class="card-header">
 				<h2 class="card-title">🔌 Audio Patching & Inter-DAW Routing</h2>
 				<span class="badge" data-tooltip="Jack / ReRoute virtual audio cables">Routing Graph</span>
@@ -635,7 +630,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 		</section>
 
 		<!-- SECTION 5: Generative AI Stems & Euclidean Pattern Creator -->
-		<section class="card col-6" data-tier="super">
+		<section class="card col-6" id="section-generative" data-section="generative">
 			<div class="card-header">
 				<h2 class="card-title">🤖 Generative AI & Euclidean Engine</h2>
 				<span class="badge" data-tooltip="Algorithmic stem generation & Spleeter stem separator">Neural DSP</span>
@@ -660,7 +655,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 		</section>
 
 		<!-- SECTION 6: Live Arrangement Timeline & Session View -->
-		<section class="card col-6" data-tier="super">
+		<section class="card col-6" id="section-arrangement" data-section="arrangement">
 			<div class="card-header">
 				<h2 class="card-title">📊 Live Arrangement Timeline</h2>
 				<span class="badge" data-tooltip="Real-time timeline feedback broadcast via OSC">Live Session</span>
@@ -701,27 +696,16 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 	</footer>
 
 	<script>
-		/* ===== Parity/Super view-mode control =====
-		   Default = "parity": competitor feature parity (our advanced/unique features
-		   hidden). "super" reveals the full SuperDAW feature set. The choice persists
-		   in localStorage so it sticks across reloads. (Maps to the spec's
-		   standard/advanced progressive-disclosure modes.) */
+		/* ===== One-UI (Dec 18 FINAL ruling): no mode gate. =====
+		   Compatibility shim: legacy setViewMode() callers (old QA scripts)
+		   resolve to the single always-visible surface. */
 		function setViewMode(mode) {
-			document.body.setAttribute('data-view', mode);
-			try { localStorage.setItem('superdaw-view-mode', mode); } catch (e) {}
-			var lbl = document.getElementById('viewmode-label');
-			if (lbl) lbl.textContent = (mode === 'super') ? 'Super' : 'Parity';
-			var tog = document.getElementById('super-mode-toggle');
-			if (tog) tog.checked = (mode === 'super');
+			document.body.setAttribute('data-view', 'one-ui');
+			try { localStorage.setItem('superdaw-view-mode', 'one-ui'); } catch (e) {}
 		}
 		(function initViewSetMode() {
-			var mode = 'parity'; // default: competitor parity
-			try { mode = localStorage.getItem('superdaw-view-mode') || 'parity'; } catch (e) {}
-			document.body.setAttribute('data-view', mode);
-			var lbl = document.getElementById('viewmode-label');
-			if (lbl) lbl.textContent = (mode === 'super') ? 'Super' : 'Parity';
-			var tog = document.getElementById('super-mode-toggle');
-			if (tog) tog.checked = (mode === 'super');
+			document.body.setAttribute('data-view', 'one-ui');
+			try { localStorage.setItem('superdaw-view-mode', 'one-ui'); } catch (e) {}
 		})();
 
 		/* Theme / skin switcher: re-skins via body[data-theme] token overrides. */
@@ -808,6 +792,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 			if (Object.keys(bankA).length === 0 || Object.keys(bankB).length === 0) return;
 
 			(p.parameters || []).forEach(param => {
+				if (param.is_locked) return;
 				const a = bankA[param.name];
 				const b = bankB[param.name];
 				if (a !== undefined && b !== undefined) {
@@ -1099,7 +1084,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 						</div> \
 						<div class="param-slider-row" style="' + (param.is_locked ? 'opacity: 0.65;' : '') + '"> \
 							<input type="range" id="slider-' + param.index + '" class="param-slider" ' + (param.is_locked ? 'disabled ' : '') + 'min="' + (param.min_value !== undefined ? param.min_value : 0) + '" max="' + (param.max_value !== undefined ? param.max_value : 1) + '" step="' + stepVal + '" value="' + val + '" oninput="syncParamSlider(\'' + activePlugin + '\', \'' + param.name + '\', this.value, ' + param.index + ', \'' + (param.unit || '') + '\')" ondblclick="resetSingleParam(' + param.index + ')" title="' + (param.is_locked ? 'Locked: unlock to modify' : 'Double click to reset to default') + '"> \
-							<input type="number" id="num-' + param.index + '" class="param-input" ' + (param.is_locked ? 'disabled ' : '') + 'value="' + (Number.isInteger(stepVal) ? parseInt(val) : parseFloat(val).toFixed(2)) + '" step="' + stepVal + '" onchange="syncParamInput(\'' + activePlugin + '\', \'' + param.name + '\', this.value, ' + param.index + ', \'' + (param.unit || '') + '\')"> \
+							<input type="number" id="num-' + param.index + '" class="param-input" ' + (param.is_locked ? 'disabled title="Locked: unlock to modify" ' : '') + 'value="' + (Number.isInteger(stepVal) ? parseInt(val) : parseFloat(val).toFixed(2)) + '" step="' + stepVal + '" onchange="syncParamInput(\'' + activePlugin + '\', \'' + param.name + '\', this.value, ' + param.index + ', \'' + (param.unit || '') + '\')"> \
 							<span id="display-readout-' + param.index + '" style="font-size: 11px; color: var(--accent-blue); min-width: 50px; text-align: right;">' + formatReadout(param, val) + '</span> \
 							<canvas id="curve-sparkline-' + param.index + '" width="28" height="18" style="background: #0f172a; border-radius: 3px; border: 1px solid var(--border);" title="Transfer response curve"></canvas> \
 						</div> \
@@ -1285,6 +1270,9 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 
 		function applySyncDivision(pluginName, paramName, index, division) {
 			if (!division) return;
+			const p = pluginName && cachedPlugins[pluginName];
+			const param = p && (p.parameters || []).find(x => x.index === index);
+			if (param && param.is_locked) return;
 			// Convert musical division (e.g., 1/4 = 0.25, 1/8 = 0.125) to normalized float
 			const parts = division.replace('d', '').replace('t', '').split('/');
 			let val = 0.25;
@@ -1427,6 +1415,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 				// If B exists, apply it
 				if (snapshotB[activePlugin]) {
 					(p.parameters || []).forEach(param => {
+						if (param.is_locked) return;
 						const val = snapshotB[activePlugin][param.name];
 						if (val !== undefined) {
 							const slider = document.getElementById('slider-' + param.index);
@@ -1449,6 +1438,7 @@ func renderUnifiedDashboard(w http.ResponseWriter) {
 				// Apply A
 				if (snapshotA[activePlugin]) {
 					(p.parameters || []).forEach(param => {
+						if (param.is_locked) return;
 						const val = snapshotA[activePlugin][param.name];
 						if (val !== undefined) {
 							const slider = document.getElementById('slider-' + param.index);

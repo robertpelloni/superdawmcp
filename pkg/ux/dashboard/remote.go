@@ -38,14 +38,10 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 						.badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--bg-card-sub); color: var(--text-muted); }
 					</style>
 				</head>
-				<body data-view="parity" data-theme="superdaw">
+				<body data-view="one-ui" data-theme="superdaw">
 					<div class="header">
 						<div class="title">⚡ SuperDAW Remote</div>
 						<div class="status-badge" id="conn-status">Online</div>
-						<label class="viewmode-toggle" data-tooltip="Off = competitor parity. On = reveal advanced features.">
-							<input type="checkbox" id="super-mode-toggle" onchange="setViewMode(this.checked ? 'super' : 'parity')">
-							<span id="viewmode-label">Parity</span>
-						</label>
 						<select id="theme-select" class="select-box" style="width: auto; padding: 6px 8px; font-size: 11px; margin: 0;" onchange="setTheme(this.value)" data-tooltip="Switch theme / competitor skin / white-label brand">
 							<option value="superdaw">⚡ SuperDAW</option>
 							<option value="studio-light">🎹 Studio Light</option>
@@ -70,8 +66,8 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 							<option value="">Select plugin...</option>
 						</select>
 
-						<div class="card-title" style="margin-top: 8px;" data-tier="super">Sound Design Macros</div>
-						<div class="macro-grid" data-tier="super">
+						<div class="card-title" style="margin-top: 8px;" id="section-macros" data-section="macros">Sound Design Macros</div>
+						<div class="macro-grid">
 							<button class="btn-macro" onclick="triggerMobileMacro('brighten')">✨ Brighten</button>
 							<button class="btn-macro" onclick="triggerMobileMacro('warmth')">🔥 Warmth</button>
 							<button class="btn-macro" onclick="triggerMobileMacro('space')">🌌 Space Out</button>
@@ -132,12 +128,12 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 								const unit = param.unit ? ' ' + param.unit : '';
 								const modSrc = param.modulation ? param.modulation.source || "None" : "None";
 								html += ' \
-									<div class="param-row"> \
+									<div class="param-row" style="' + (param.is_locked ? 'opacity: 0.65;' : '') + '"> \
 										<div class="param-header"> \
-											<span>' + param.name + '</span> \
+											<span>' + param.name + (param.is_locked ? ' 🔒' : '') + '</span> \
 											<span class="badge" id="val-' + param.index + '">' + val.toFixed(2) + unit + '</span> \
 										</div> \
-										<input type="range" class="fader" min="' + (param.min_value !== undefined ? param.min_value : 0) + '" max="' + (param.max_value !== undefined ? param.max_value : 1) + '" step="' + (param.step || 0.01) + '" value="' + val + '" oninput="syncMobileParam(\'' + name + '\', \'' + param.name + '\', this.value, ' + param.index + ', \'' + (param.unit || '') + '\')"> \
+										<input type="range" class="fader" ' + (param.is_locked ? 'disabled title="Locked: unlock to modify" ' : '') + 'min="' + (param.min_value !== undefined ? param.min_value : 0) + '" max="' + (param.max_value !== undefined ? param.max_value : 1) + '" step="' + (param.step || 0.01) + '" value="' + val + '" oninput="syncMobileParam(\'' + name + '\', \'' + param.name + '\', this.value, ' + param.index + ', \'' + (param.unit || '') + '\')"> \
 										<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px;"> \
 											<span style="color: #94a3b8;">Mod: ' + modSrc + '</span> \
 											<div style="display: flex; gap: 4px;"> \
@@ -153,12 +149,18 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 						}
 
 						function resetMobileParam(pluginName, paramName, index, defVal, unit) {
+							const lockPlugin = cachedPlugins[pluginName];
+							const lockParam = lockPlugin && (lockPlugin.parameters || []).find(x => x.index === index);
+							if (lockParam && lockParam.is_locked) return;
 							const slider = document.querySelector('input.fader[oninput*="\'' + paramName + '\'"]');
 							if (slider) slider.value = defVal;
 							syncMobileParam(pluginName, paramName, defVal, index, unit);
 						}
 
 						function stepMobileParam(pluginName, paramName, index, delta, unit) {
+							const lockPlugin = cachedPlugins[pluginName];
+							const lockParam = lockPlugin && (lockPlugin.parameters || []).find(x => x.index === index);
+							if (lockParam && lockParam.is_locked) return;
 							const slider = document.querySelector('input.fader[oninput*="\'' + paramName + '\'"]');
 							if (!slider) return;
 							let newVal = parseFloat(slider.value) + delta;
@@ -171,6 +173,9 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 						}
 
 						function syncMobileParam(pluginName, paramName, value, index, unit) {
+							const lockPlugin = cachedPlugins[pluginName];
+							const lockParam = lockPlugin && (lockPlugin.parameters || []).find(x => x.index === index);
+							if (lockParam && lockParam.is_locked) return;
 							const num = parseFloat(value);
 							const badge = document.getElementById('val-' + index);
 							if (badge) badge.innerText = num.toFixed(2) + (unit ? ' ' + unit : '');
@@ -187,7 +192,8 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 							if (!activePluginName || !cachedPlugins[activePluginName]) return;
 							const p = cachedPlugins[activePluginName];
 							(p.parameters || []).forEach(param => {
-								let newVal = null;
+								if (param.is_locked) return;
+							let newVal = null;
 								const pName = param.name.toLowerCase();
 								if (macroType === 'brighten' && (pName.includes('cutoff') || pName.includes('high cut'))) {
 									newVal = Math.min((param.max_value || 1.0), 0.85);
@@ -206,18 +212,16 @@ func RegisterMobileRemote(mux *http.ServeMux) {
 						}
 
 						function setViewMode(mode) {
-							document.body.setAttribute('data-view', mode);
-							try { localStorage.setItem('superdaw-view-mode', mode); } catch (e) {}
-							var lbl = document.getElementById('viewmode-label'); if (lbl) lbl.textContent = (mode === 'super') ? 'Super' : 'Parity';
-							var tog = document.getElementById('super-mode-toggle'); if (tog) tog.checked = (mode === 'super');
+							document.body.setAttribute('data-view', 'one-ui');
+							try { localStorage.setItem('superdaw-view-mode', 'one-ui'); } catch (e) {}
 						}
 						function setTheme(theme) {
 							document.body.setAttribute('data-theme', theme);
 							try { localStorage.setItem('superdaw-theme', theme); } catch (e) {}
 							var sel = document.getElementById('theme-select'); if (sel) sel.value = theme;
 						}
-						// Restore persisted parity/theme at parse time (before paint) to avoid a flash.
-						(function(){ try { setViewMode(localStorage.getItem('superdaw-view-mode') || 'parity'); setTheme(localStorage.getItem('superdaw-theme') || 'superdaw'); } catch (e) {} })();
+						// One-UI: single always-visible surface; restore theme only.
+						(function(){ try { setViewMode('one-ui'); setTheme(localStorage.getItem('superdaw-theme') || 'superdaw'); } catch (e) {} })();
 						window.onload = initPlugins;
 					</script>
 				</body>

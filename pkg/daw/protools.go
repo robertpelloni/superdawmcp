@@ -99,7 +99,7 @@ func (p *ProToolsDriver) SendCC(trackID string, controller int, value int) error
 }
 
 func (p *ProToolsDriver) ExecuteCustomCommand(command string, args map[string]interface{}) (interface{}, error) {
-	return nil, nil
+	return nil, fmt.Errorf("custom commands not implemented for ProTools")
 }
 
 func (p *ProToolsDriver) SetNotifyHandler(h func(method string, params interface{})) {

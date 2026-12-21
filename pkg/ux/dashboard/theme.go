@@ -3,7 +3,7 @@ package dashboard
 import "strings"
 
 // themeCSS is the single source of truth for SuperDAW's design-token + theme/skin/
-// white-label + parity-visibility appearance system. It is injected into EVERY surface
+// white-label appearance system (one-UI: no tier gates). It is injected into EVERY surface
 // (Master Console ui.go, mobile remote remote.go, future native/WebView clients) via the
 // `/*__THEME__*/` marker + themeInject, so a token/theme change re-skins all surfaces
 // identically (cross-surface & white-label integrity). Layout-specific CSS stays per-page.
@@ -71,29 +71,17 @@ const themeCSS = `		:root {
 			line-height: 1.5;
 		}
 
-		/* ===== Parity / Super view-mode system =====
-		   Default view = "parity": show only feature parity with competitor DAW
-		   remotes. Our superior + unique features are tagged data-tier="super" and
-		   HIDDEN until the operator flips the Super switch. This keeps the default
-		   UI honest ("we do everything they do") while one toggle reveals "...and
-		   much more". See the header toggle + setViewMode(). */
-		body[data-view="parity"] [data-tier="super"] {
-			display: none !important;
+		/* ===== One-UI system (Dec 18 FINAL ruling) =====
+		   ONE interface by default: every capability lives on the single surface.
+	   data-tier="super" is an organizational anchor only and NEVER gates
+	   visibility. Tabs, sections, anchors, and frequency ordering organize;
+	   organizing is not hiding. No Parity/Super toggle, no tier gate. */
+		[data-tier="super"] {
+			display: revert;
 		}
-		/* Subtle affordance so parity mode doesn't look broken when advanced
-		   features are hidden — one badge announces the hidden depth. */
+		/* Legacy hook: nothing is hidden behind a mode, so the hint stays off. */
 		.super-hint {
 			display: none;
-			align-items: center;
-			gap: 6px;
-			padding: 4px 10px;
-			border: 1px dashed var(--border);
-			border-radius: var(--brand-radius);
-			color: var(--text-muted);
-			font-size: 11px;
-		}
-		body[data-view="parity"] .super-hint {
-			display: inline-flex;
 		}
 		.viewmode-toggle {
 			display: inline-flex;

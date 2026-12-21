@@ -5,6 +5,10 @@
 //   e.g. node scripts/cdp_console_audit.mjs http://127.0.0.1:9222 http://127.0.0.1:8081/ http://127.0.0.1:8081/remote
 const CDP = process.argv[2] || 'http://127.0.0.1:9222';
 const ROUTES = process.argv.slice(3);
+if (ROUTES.length === 0) {
+  console.error('usage: node scripts/cdp_console_audit.mjs <cdp> <route1> [route2 ...]');
+  process.exit(2);
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function openTarget(url) {

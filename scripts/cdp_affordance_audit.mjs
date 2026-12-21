@@ -7,6 +7,10 @@
 // Usage: node scripts/cdp_affordance_audit.mjs <cdp> <route1> [route2 ...]
 const CDP = process.argv[2] || 'http://127.0.0.1:9222';
 const ROUTES = process.argv.slice(3);
+if (ROUTES.length === 0) {
+  console.error('usage: node scripts/cdp_affordance_audit.mjs <cdp> <route1> [route2 ...]');
+  process.exit(2);
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const SCAN = `(() => {

@@ -44,7 +44,8 @@ func (l *LogicProDriver) listen(port int) {
 			}
 		case "/superdaw/state/plugin/params":
 			if len(msg.Arguments) >= 3 {
-				trackIdx, _ := msg.Arguments[0].(int32)
+				// Shared OSC coercion (see osc_coerce.go): accept any numeric width.
+				trackIdx, _ := oscInt(msg.Arguments[0])
 				deviceName, _ := msg.Arguments[1].(string)
 				paramsJSON, _ := msg.Arguments[2].(string)
 				l.notifyHandler("superdaw/plugin_params_update", map[string]interface{}{

@@ -1,3 +1,43 @@
+# Session Handoff — v3.37.4 loop (2026-12-21, one-UI VERIFIED + upstream sync)
+
+## What changed this loop
+- Synced with upstream: `git fetch` + fast-forward `main` to `origin/main` (`b4fc7a6`, 4 builder-prompt doc commits — no code impact). Stashed/restored the 21-file one-UI working set cleanly; no conflicts, nothing dropped.
+- Branch reconciliation: all 4 local/AI branches content-identical to `main` (the 2 commits on `dynamic-schemas-*` are empty merges). No stranded work.
+- Verified the Dec 18 One-UI enforcement end to end: `go build ./pkg/... ./cmd/...` clean, `go test ./pkg/mcp/...` pass, dashboard has no test files. Root-caused the server-start failure (the daemon exits on stdin EOF unless launched `--headless`) and relaunched headless.
+- Real-Edge CDP `:9222` vs `localhost:8081`: parity 6/6 PASS on `/` + `/remote`, console 0 defects, affordance 0 defects, dashboard crawl clean (only intended 400/404 edge-probe responses). Graceful `/api/quit` → 200, process exited clean; logs show only the expected no-DAW Bitwig dial refusal + Link Bridge transport heartbeats.
+- Version bump `3.37.3` → `3.37.4` (`VERSION.md` + console badge); `CHANGELOG.md` Unreleased → `[v3.37.4]`; `TODO.md`/`ROADMAP.md` one-UI entries marked VERIFIED; `docs/USER_GUIDE.md` troubleshooting now lists all five ports with which-leg-is-which.
+- Secrets scan clean (no passwords/keys/API tokens in tracked files). Submodules left uninitialized by design (reference-staging, pinned refs — no build cycles per scope gate).
+
+## Coverage / triage
+- `P0`: none. One-UI blocking-defect class fully green this loop.
+- `P1`: dual-agent Muse.ai sweep still open — no SuperDAW-specific Muse.ai thread exists in Edge (only `Chat — Bobbi`, UnitedBeats admin, Tampermonkey tabs); per guardrail nothing was posted into unrelated threads. Needs Robert to identify/create the project thread before the external-browser sweep + multi-model consensus can run.
+- `P2`: `pkg/vst/libvst3` bring-up (gated, needs SDK/toolchain), multi-instance clustering, ~150 untracked `fleet-report-entry-*.md` root files (left in place, not deleted).
+
+## Next
+1. Commit + push v3.37.4 (checks green, per ladder).
+2. Muse.ai project-thread sweep (blocked on Robert).
+3. `libvst3` SDK bring-up + clustering (long-horizon).
+
+---
+
+# Session Handoff — One-UI loop (2026-12-21, shell down, unverified)
+
+## What changed this loop
+- Removed the blanket Parity/Super tier gate per Dec 18 FINAL ruling: `pkg/ux/dashboard/theme.go` no longer hides `[data-tier]`; `ui.go`/`remote.go` header toggle removed; routing/generative/arrangement sections use `data-section` anchors and stay visible; `setViewMode()` kept as a one-ui compat shim. Mobile macros un-gated.
+- Rewrote `scripts/cdp_parity_toggle_check.mjs` to assert `data-view="one-ui"`, zero hidden tier blocks, legacy shim no-hide, plus theme re-skin.
+- Docs: `VISION.md` now states One-UI FINAL ruling; `ROADMAP.md`/`TODO.md` record the change as implemented-but-unverified and supersede the v3.35.0 progressive-disclosure entry. Follow-ups: `docs/USER_GUIDE.md` §5 rewritten to One-UI (toggle docs removed), `CHANGELOG.md` carries an Unreleased one-UI entry (version held at `3.37.3` until green), `ROADMAP.md` theme next-step no longer points at a mobile toggle. Verified: `mobile/src` has no parity-gate remnants; no page-level `data-tier="super"` gating remains.
+
+## Coverage / triage
+- `P0`: none proven (no shell to run builds/tests/CDP). One-UI edit is syntactically minimal but **unverified** — needs `go build ./pkg/...` and real-Edge CDP on `/` + `/remote`.
+- `P1`: Dec 18 ruling vs v3.35–v3.37 parity-toggle QA scripts/docs — resolved in tree, pending verification.
+- `P2`: `pkg/vst/libvst3` bring-up, multi-instance clustering, dual-agent Muse.ai audit — untouched, still open.
+
+## Blocked (shell down)
+- Git fetch/pull, submodule sync, branch reconciliation — blocked (exact error: `sandbox enforcement unavailable: windows_elevated setup_required: sandbox users are not ready`; every shell command fails the same way, retries forbidden).
+- `go build/test`, Edge CDP `:9222` crawl, Muse.ai sweep, commit/push — blocked with the same sandbox error. No commits made per ladder.
+
+---
+
 # Session Handoff — v3.32.0 (2026-12-08)
 
 ## TL;DR for successor models

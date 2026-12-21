@@ -75,8 +75,9 @@ func (a *AbletonLiveDriver) listen(port int) {
 		a.state.mu.Lock()
 		defer a.state.mu.Unlock()
 		if len(msg.Arguments) > 0 {
-			if i, ok := msg.Arguments[0].(int32); ok {
-				a.state.trackCount = int(i)
+			// Shared OSC coercion (see osc_coerce.go): accept any numeric width.
+			if i, ok := oscInt(msg.Arguments[0]); ok {
+				a.state.trackCount = i
 			}
 		}
 	})
@@ -84,14 +85,16 @@ func (a *AbletonLiveDriver) listen(port int) {
 		a.state.mu.Lock()
 		defer a.state.mu.Unlock()
 		if len(msg.Arguments) > 0 {
-			if i, ok := msg.Arguments[0].(int32); ok {
-				a.state.trackCount = int(i) + 1
+			// Shared OSC coercion (see osc_coerce.go): accept any numeric width.
+			if i, ok := oscInt(msg.Arguments[0]); ok {
+				a.state.trackCount = i + 1
 			}
 		}
 	})
 	dispatcher.AddMsgHandler("/superdaw/state/plugin/params", func(msg *osc.Message) {
 		if len(msg.Arguments) >= 3 {
-			trackIdx, _ := msg.Arguments[0].(int32)
+			// Shared OSC coercion (see osc_coerce.go): accept any numeric width.
+			trackIdx, _ := oscInt(msg.Arguments[0])
 			deviceName, _ := msg.Arguments[1].(string)
 			paramsJSON, _ := msg.Arguments[2].(string)
 			if a.notifyHandler != nil {

@@ -15,6 +15,7 @@ interface PluginParam {
 	isBipolar?: boolean;
 	smoothingMs?: number;
 	isFavorite?: boolean;
+	isLocked?: boolean;
 	tags?: string[];
 	macroAssignments?: Record<string, number>;
 	midiCc?: number;
@@ -55,6 +56,8 @@ export default function PluginScreen(): React.JSX.Element {
 
 	const handleParamChange = useCallback(
 		(name: string, val: number) => {
+			const param = DEFAULT_PARAMS.find((p) => p.name === name);
+			if (param?.isLocked) return;
 			setParamValues((prev) => ({ ...prev, [name]: val }));
 			if (setPluginParam) {
 				setPluginParam(activePlugin, name, val);
@@ -65,6 +68,8 @@ export default function PluginScreen(): React.JSX.Element {
 
 	const handleResetParam = useCallback(
 		(name: string, defVal: number) => {
+			const param = DEFAULT_PARAMS.find((p) => p.name === name);
+			if (param?.isLocked) return;
 			handleParamChange(name, defVal);
 		},
 		[handleParamChange],
@@ -92,6 +97,7 @@ export default function PluginScreen(): React.JSX.Element {
 			if (!bankA || !bankB || Object.keys(bankA).length === 0 || Object.keys(bankB).length === 0) return;
 
 			DEFAULT_PARAMS.forEach((param) => {
+				if (param.isLocked) return;
 				const a = bankA[param.name];
 				const b = bankB[param.name];
 				if (a !== undefined && b !== undefined) {
@@ -106,6 +112,7 @@ export default function PluginScreen(): React.JSX.Element {
 	const triggerMacro = useCallback(
 		(type: string) => {
 			DEFAULT_PARAMS.forEach((param) => {
+				if (param.isLocked) return;
 				const curVal = paramValues[param.name] ?? param.defaultValue;
 				if (param.macroAssignments && param.macroAssignments[type] !== undefined) {
 					const weight = param.macroAssignments[type];
@@ -178,6 +185,7 @@ export default function PluginScreen(): React.JSX.Element {
 							style={styles.bankBtn}
 							onPress={() => {
 								DEFAULT_PARAMS.forEach((param) => {
+									if (param.isLocked) return;
 									const cur = paramValues[param.name] ?? param.defaultValue;
 									const span = param.maxValue - param.minValue;
 									const delta = (Math.random() * 2.0 - 1.0) * span * 0.125;
@@ -192,6 +200,7 @@ export default function PluginScreen(): React.JSX.Element {
 							style={styles.bankBtn}
 							onPress={() => {
 								DEFAULT_PARAMS.forEach((param) => {
+									if (param.isLocked) return;
 									const rnd = param.minValue + Math.random() * (param.maxValue - param.minValue);
 									handleParamChange(param.name, rnd);
 								});
@@ -304,7 +313,7 @@ export default function PluginScreen(): React.JSX.Element {
 								step={0.01}
 								value={val}
 								onValueChange={(v) => handleParamChange(param.name, v)}
-								disabled={!connected}
+								disabled={!connected || param.isLocked}
 								minimumTrackTintColor="#38bdf8"
 								maximumTrackTintColor="#334155"
 								thumbTintColor="#38bdf8"

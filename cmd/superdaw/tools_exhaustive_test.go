@@ -175,4 +175,7 @@ func TestAllMCPToolsDispatch(t *testing.T) {
 	for _, u := range unwired {
 		t.Logf("  %s", u)
 	}
+	if len(unwired) > 0 {
+		t.Errorf("UNWIRED (nil return) = %d: %v — every manifest tool must return a real payload (v3.29.0 silent-nil class)", len(unwired), unwired)
+	}
 }

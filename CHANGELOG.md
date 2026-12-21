@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [v3.37.4] - 2026-12-21
+### Verified — One-UI enforcement, Dec 18 FINAL ruling (verified this loop, real-Edge CDP)
+Removes the blanket Parity/Super tier gate so the console ships ONE interface:
+- **`pkg/ux/dashboard/theme.go`:** `[data-tier]` rules no longer hide anything; the parity-hiding CSS and parity-only hint are gone.
+- **`pkg/ux/dashboard/ui.go` + `remote.go`:** header toggle removed; routing/generative/arrangement/macros/collab sections always visible under `data-view="one-ui"` with `data-section` anchors; `setViewMode()` kept as a one-ui compat shim. Console badge bumped to `v3.37.4 Active`.
+- **`scripts/cdp_parity_toggle_check.mjs`:** asserts one-ui always-visible + theme re-skin.
+- **Docs:** `VISION.md`, `ROADMAP.md`, `TODO.md`, `docs/USER_GUIDE.md` updated; v3.35.0 progressive-disclosure entry superseded.
+- **Verified:** `go build ./pkg/... ./cmd/...` clean, `go test ./pkg/ux/... ./pkg/mcp/...` pass; real-Edge CDP `:9222` vs `localhost:8081` — parity 6/6 PASS on `/` + `/remote`, console 0 defects, affordance 0 defects, dashboard crawl clean (only intended 400/404 edge-probe responses). Graceful `/api/quit` shutdown confirmed clean.
+
 ## [v3.37.3] - 2026-12-08
 ### QA — CDP console/network + affordance defect audits (Master Directive §4.1 / §3A)
 Added two reusable Edge-CDP audit harnesses and ran them against both UI routes:

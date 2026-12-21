@@ -713,7 +713,8 @@ func (s *Scanner) GetParamModulation(pluginName string, paramIndex int) (ParamMo
 }
 
 // SetParamLock sets the safeguard lock state for a parameter.
-// When locked, batch updates, randomizations, and morphing will skip mutating this parameter.
+// When locked, batch updates, randomizations, morphing, and A/B comparison
+// apply paths will skip mutating this parameter.
 func (s *Scanner) SetParamLock(pluginName string, paramIndex int, locked bool) error {
 	s.cacheLock.Lock()
 	defer s.cacheLock.Unlock()
@@ -1113,10 +1114,10 @@ func (s *Scanner) GetParamHistory() []ParamChangeRecord {
 // - Automatically records each modified parameter into the undo stack for instant rollback.
 func (s *Scanner) RandomizeParams(pluginName string, mutationAmount float32, onlyUnlocked bool) ([]ParamChangeRecord, error) {
 	s.cacheLock.Lock()
-	defer s.cacheLock.Unlock()
 
 	plugin, ok := s.cache[pluginName]
 	if !ok {
+		s.cacheLock.Unlock()
 		return nil, fmt.Errorf("plugin %s not found in cache", pluginName)
 	}
 
@@ -1180,8 +1181,15 @@ func (s *Scanner) RandomizeParams(pluginName string, mutationAmount float32, onl
 	if len(changes) > 0 {
 		s.cache[pluginName] = plugin
 		s.saveCache()
+	}
+	s.cacheLock.Unlock()
 
-		// Record changes onto undo stack
+	if len(changes) > 0 {
+		// Record changes onto undo stack. Done after releasing
+		// cacheLock so this function never holds cacheLock while
+		// taking historyLock (Undo/Redo take historyLock then
+		// cacheLock — nesting them in opposite order risked an
+		// ABBA deadlock under concurrent mutate + undo).
 		s.historyLock.Lock()
 		for _, c := range changes {
 			s.undoStack = append(s.undoStack, c)

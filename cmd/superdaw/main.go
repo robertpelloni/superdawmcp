@@ -372,18 +372,29 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 	case "superdaw_set_mixer":
 		id, _ := args["track_id"].(string)
 		vol, _ := args["volume"].(float64)
-		driver.SetTrackVolume(id, float32(vol))
-		panVal := 0.0
-		if p, ok := args["pan"].(float64); ok {
-			driver.SetTrackPan(id, float32(p))
-			panVal = p
+		if derr := driver.SetTrackVolume(id, float32(vol)); derr != nil {
+			result = fmt.Sprintf("Mixer error: %v", derr)
+		} else {
+			panVal := 0.0
+			if p, ok := args["pan"].(float64); ok {
+				if perr := driver.SetTrackPan(id, float32(p)); perr != nil {
+					result = fmt.Sprintf("Mixer error: %v", perr)
+				} else {
+					panVal = p
+					result = fmt.Sprintf("Set track %s volume=%v pan=%v", id, vol, panVal)
+				}
+			} else {
+				result = fmt.Sprintf("Set track %s volume=%v pan=%v", id, vol, panVal)
+			}
 		}
-		result = fmt.Sprintf("Set track %s volume=%v pan=%v", id, vol, panVal)
 	case "superdaw_set_instrument":
 		id, _ := args["track_id"].(string)
 		inst, _ := args["instrument"].(string)
-		driver.SetTrackInstrument(id, inst)
-		result = fmt.Sprintf("Loaded %s on track %s", inst, id)
+		if derr := driver.SetTrackInstrument(id, inst); derr != nil {
+			result = fmt.Sprintf("Instrument error: %v", derr)
+		} else {
+			result = fmt.Sprintf("Loaded %s on track %s", inst, id)
+		}
 	case "superdaw_write_midi":
 		id, _ := args["track_id"].(string)
 		clipIdx := 0
@@ -393,13 +404,19 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		notesJSON, _ := json.Marshal(args["notes"])
 		var notes []daw.MIDINote
 		json.Unmarshal(notesJSON, &notes)
-		driver.WriteMIDIClip(id, clipIdx, notes)
-		result = fmt.Sprintf("Wrote %d notes to clip %d on track %s", len(notes), clipIdx, id)
+		if derr := driver.WriteMIDIClip(id, clipIdx, notes); derr != nil {
+			result = fmt.Sprintf("Write MIDI error: %v", derr)
+		} else {
+			result = fmt.Sprintf("Wrote %d notes to clip %d on track %s", len(notes), clipIdx, id)
+		}
 	case "superdaw_create_track":
 		n, _ := args["name"].(string)
 		t, _ := args["type"].(string)
-		driver.CreateTrack(n, t)
-		result = fmt.Sprintf("Created track: %s (%s)", n, t)
+		if _, derr := driver.CreateTrack(n, t); derr != nil {
+			result = fmt.Sprintf("Create track error: %v", derr)
+		} else {
+			result = fmt.Sprintf("Created track: %s (%s)", n, t)
+		}
 	case "superdaw_generate_euclidean":
 		id, _ := args["track_id"].(string)
 		hits, _ := args["hits"].(float64)
@@ -421,24 +438,30 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 			length = float32(l)
 		}
 		notes := engine.GenerateEuclidean(int(hits), int(steps), int(pitch), velocity, rotation, length)
-		driver.WriteMIDIClip(id, 0, notes)
-		result = fmt.Sprintf("Generated %d/%d Euclidean rhythm on track %s", int(hits), int(steps), id)
+		if derr := driver.WriteMIDIClip(id, 0, notes); derr != nil {
+			result = fmt.Sprintf("Write MIDI error: %v", derr)
+		} else {
+			result = fmt.Sprintf("Generated %d/%d Euclidean rhythm on track %s", int(hits), int(steps), id)
+		}
 	case "superdaw_transport_control":
 		p, _ := args["playing"].(bool)
 		b, ok := args["bpm"].(float64)
 		if !ok {
 			b = link.GetTempo()
 		} // was 120.0: a stop call without bpm stomped Live tempo to 120 (fixed 2026-12-03)
-		driver.SetTransportState(p, b)
-		dash.UpdateDAW(roomID, instanceID, p, b)
-		link.Sync(p, b)
-		manager.CacheTransportState(manager.ResolveID(instanceID), p, b)
-		msg := "Transport: Play"
-		if !p {
-			msg = "Transport: Stop"
+		if derr := driver.SetTransportState(p, b); derr != nil {
+			result = fmt.Sprintf("Transport error: %v", derr)
+		} else {
+			dash.UpdateDAW(roomID, instanceID, p, b)
+			link.Sync(p, b)
+			manager.CacheTransportState(manager.ResolveID(instanceID), p, b)
+			msg := "Transport: Play"
+			if !p {
+				msg = "Transport: Stop"
+			}
+			dash.AddEvent(roomID, msg)
+			result = fmt.Sprintf("%s @ %.2f BPM", msg, b)
 		}
-		dash.AddEvent(roomID, msg)
-		result = fmt.Sprintf("%s @ %.2f BPM", msg, b)
 	case "superdaw_get_tracks":
 		tracks, _ := driver.GetTracks()
 		result = tracks
@@ -455,8 +478,11 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 	case "superdaw_delete_clip":
 		id, _ := args["track_id"].(string)
 		idx, _ := args["clip_idx"].(float64)
-		driver.DeleteClip(id, int(idx))
-		result = fmt.Sprintf("Deleted clip %d on track %s", int(idx), id)
+		if derr := driver.DeleteClip(id, int(idx)); derr != nil {
+			result = fmt.Sprintf("Delete clip error: %v", derr)
+		} else {
+			result = fmt.Sprintf("Deleted clip %d on track %s", int(idx), id)
+		}
 	case "superdaw_list_plugins":
 		result = scanner.ListPlugins()
 	case "superdaw_get_plugin_params":
@@ -501,18 +527,28 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 			if idx == -1 {
 				result = "Parameter not found."
 			} else {
-				driver.SetPluginParameter(trackID, pName, idx, float32(val))
+				if derr := driver.SetPluginParameter(trackID, pName, idx, float32(val)); derr != nil {
+				result = fmt.Sprintf("Set parameter error: %v", derr)
+			} else {
 				result = fmt.Sprintf("Set %s:%s to %f", pName, paramName, val)
+			}
 			}
 		}
 	case "superdaw_send_cc":
 		id, _ := args["track_id"].(string)
 		ctrl, _ := args["controller"].(float64)
 		val, _ := args["value"].(float64)
-		driver.SendCC(id, int(ctrl), int(val))
-		result = fmt.Sprintf("Sent CC %d:%d to track %s", int(ctrl), int(val), id)
+		if derr := driver.SendCC(id, int(ctrl), int(val)); derr != nil {
+			result = fmt.Sprintf("Send CC error: %v", derr)
+		} else {
+			result = fmt.Sprintf("Sent CC %d:%d to track %s", int(ctrl), int(val), id)
+		}
 	case "superdaw_fire_scene":
-		result, _ = driver.ExecuteCustomCommand("fire_scene", args)
+		if res, err := driver.ExecuteCustomCommand("fire_scene", args); err != nil {
+			result = fmt.Sprintf("Fire scene error: %v", err)
+		} else {
+			result = res
+		}
 	case "superdaw_separate_stems":
 		in, _ := args["input_path"].(string)
 		out, _ := args["output_dir"].(string)
@@ -528,7 +564,11 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 	case "superdaw_custom_command":
 		cmd, _ := args["command"].(string)
 		cargs, _ := args["args"].(map[string]interface{})
-		result, _ = driver.ExecuteCustomCommand(cmd, cargs)
+		if res, err := driver.ExecuteCustomCommand(cmd, cargs); err != nil {
+			result = fmt.Sprintf("Custom command error: %v", err)
+		} else {
+			result = res
+		}
 	case "superdaw_patch_audio":
 		srcDaw, _ := args["source_daw"].(string)
 		srcTrack, _ := args["source_track"].(string)
@@ -558,26 +598,41 @@ func handleToolCallWithRoom(roomID string, name string, args map[string]interfac
 		if fname == "" {
 			fname = "studio_session.json"
 		}
-		data, _ := json.Marshal(dash.GetState(roomID))
-		os.WriteFile(fname, data, 0644)
-		result = "Session saved."
+		data, merr := json.Marshal(dash.GetState(roomID))
+		if merr != nil {
+			result = fmt.Sprintf("Save error: %v", merr)
+		} else if werr := os.WriteFile(fname, data, 0644); werr != nil {
+			result = fmt.Sprintf("Save error: %v", werr)
+		} else {
+			result = "Session saved."
+		}
 	case "superdaw_load_session":
 		fname, _ := args["filename"].(string)
 		if fname == "" {
 			fname = "studio_session.json"
 		}
-		data, _ := os.ReadFile(fname)
-		var state dashboard.RoomData
-		json.Unmarshal(data, &state)
-		dash.SetState(roomID, state)
-		result = "Session loaded."
+		data, rerr := os.ReadFile(fname)
+		if rerr != nil {
+			result = fmt.Sprintf("Load error: %v", rerr)
+		} else {
+			var state dashboard.RoomData
+			if uerr := json.Unmarshal(data, &state); uerr != nil {
+				result = fmt.Sprintf("Load error: %v", uerr)
+			} else {
+				dash.SetState(roomID, state)
+				result = "Session loaded."
+			}
+		}
 	case "superdaw_generate_music":
 		style, _ := args["style"].(string)
 		bars, _ := args["bars"].(float64)
 		trackID, _ := args["track_id"].(string)
 		notes := engine.GenerateMusic(style, int(bars))
-		driver.WriteMIDIClip(trackID, 0, notes)
-		result = fmt.Sprintf("Generated %d bars of %s music.", int(bars), style)
+		if derr := driver.WriteMIDIClip(trackID, 0, notes); derr != nil {
+			result = fmt.Sprintf("Write MIDI error: %v", derr)
+		} else {
+			result = fmt.Sprintf("Generated %d bars of %s music.", int(bars), style)
+		}
 	case "superdaw_link_sync":
 		play, _ := args["playing"].(bool)
 		bpm, _ := args["bpm"].(float64)

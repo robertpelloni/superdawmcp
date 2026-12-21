@@ -32,6 +32,11 @@ type ParamUpdateEvent struct {
 	Timestamp  time.Time `json:"timestamp"`
 }
 
+// maxCollabEvents bounds CollabHub.eventLog: a long jam would otherwise grow
+// it without limit. Consensus state lives in paramState and nothing reads
+// the full history, so only the most recent events are retained.
+const maxCollabEvents = 256
+
 // CollabHub manages multi-user studio jam sessions and parameter synchronization across peers.
 type CollabHub struct {
 	mu         sync.RWMutex
@@ -144,6 +149,10 @@ func (c *CollabHub) BroadcastParamChange(senderPeerID, pluginName string, paramI
 		Timestamp:  ts,
 	}
 	c.eventLog = append(c.eventLog, event)
+	if len(c.eventLog) > maxCollabEvents {
+		excess := len(c.eventLog) - maxCollabEvents
+		c.eventLog = append([]ParamUpdateEvent(nil), c.eventLog[excess:]...)
+	}
 
 	// Fan out to all other peers non-blockingly
 	for peerID, ch := range c.subscribers {
