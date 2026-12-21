@@ -1,3 +1,25 @@
+# Session Handoff — 2026-12-21 parity-script fix (one-UI QA harness repaired, full CDP gate PASS)
+
+## What changed this loop
+- Fixed `scripts/cdp_parity_toggle_check.mjs` for one-UI (root causes, all in the harness — product was already correct):
+  1. `visibleState()` queried only `[data-tier="super"]`; one-UI tree carries no tier gates, so it now queries all `[data-tier]` and requires `hidden === 0` (total may be 0).
+  2. Added `Page.enable` + poll-for-loaded-state (readyState `complete` + `data-view` set, 20s deadline) replacing the fixed 1500ms sleep that raced tab creation and produced `mode=null`.
+  3. Added safe `ev()` unwrap (readable error instead of cryptic FATAL on `.value`) + `run()` fire-and-forget for void calls (`setViewMode`/`setTheme` return `undefined` — the old code treated that as failure).
+  4. Fixed own TDZ bug found during verification (poll loop referenced `ev` before its `const` definition — every attempt threw `ReferenceError`, caught, until deadline). Moved `ev` above the loop.
+- Full CDP gate green on live headless server (`:8081`, graceful `/api/quit` 200): parity 6/6 PASS on `/` and `/remote` (`one-ui`, 0 hidden, `studio-light` `#e7e4dd` vs `superdaw` `#0c0d0f` restore exact); console audit PASS (0 defects); affordance audit PASS (0 defects).
+- Server note: a `Start-Process go` relaunch with single-string `-ArgumentList` silently fails to start the daemon (audit tab then loads connection-refused); array-form args work. No product impact.
+
+## Coverage / triage
+- `P0`: none. Blocking-defect classes green including the repaired parity harness.
+- `P1`: dual-agent Muse.ai sweep + multi-model consensus (blocked on Robert — no SuperDAW project thread in Edge).
+- `P2`: `pkg/vst/libvst3` bring-up (gated), multi-instance clustering, untracked fleet-report files left in place.
+
+## Next
+1. Commit + push script fix + this entry (checks green, per ladder).
+2. Muse.ai project-thread sweep once Robert names the thread; `libvst3` SDK + clustering (long-horizon).
+
+---
+
 # Session Handoff — 2026-12-21 loop 29m (shell recovered, live gates green, no code changes)
 
 ## What changed this loop
