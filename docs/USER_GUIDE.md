@@ -9,7 +9,7 @@ SuperDAW-MCP acts as a universal bridge between Large Language Models (LLMs) and
 ### Architecture Overview
 
 - **Core Daemon:** A high-performance Go application that runs the MCP server.
-- **Dynamic Schemas:** Tool definitions (over 1000+ tools from various DAW integrations) are dynamically loaded from `data/schemas/`.
+- **Tool contract:** 34 static `superdaw_*` tools from `pkg/mcp/protocol.go` `GenerateManifest()` plus `superdaw_dsl_*` passthrough to each driver's `ExecuteCustomCommand`. `data/schemas/` holds third-party server descriptors for reference only and is not loaded at runtime.
 - **DAW Agents:** Lightweight scripts (Lua, Python, Java) that run inside your DAW to execute commands received from the core daemon.
 
 ## 2. Installation and Setup
@@ -55,7 +55,7 @@ Configure your AI assistant (e.g., Claude Desktop, Cursor) to use the SuperDAW-M
 
 ## 4. Usage and Workflows
 
-Once connected, your AI assistant will have access to hundreds of DAW control tools.
+Once connected, your AI assistant has the 34-tool `superdaw_*` contract plus per-DAW `superdaw_dsl_*` custom commands.
 
 ### Example Natural Language Commands
 
@@ -84,5 +84,5 @@ The Master Console (`/`) and the mobile touch remote (`/remote`) share one desig
 ## 6. Troubleshooting
 
 - **Connection Issues:** Ensure the DAW agent is running and listening on the correct ports. Dashboard: `127.0.0.1:8081`. Daemon listen ports: OSC `0.0.0.0:12001`, TCP gateway `127.0.0.1:12002`, audio router `127.0.0.1:12000`. Per-DAW agent legs differ — e.g. Ableton Live OSC `127.0.0.1:11000/11001` (`NewAbletonDriver`), Logic `12100/12101`. If the console loads but a DAW doesn't respond, check that DAW's leg, not the daemon ports.
-- **Missing Tools:** Check the `data/schemas/` directory to verify that the JSON schemas are present and properly formatted.
+- **Missing Tools:** Call `tools/list` and confirm the 34 `superdaw_*` names from `pkg/mcp/protocol.go`; `superdaw_dsl_*` names route to the connected driver's `ExecuteCustomCommand`.
 - **Latency:** SuperDAW is highly optimized (tool dispatch < 0.2ms). If you experience latency, check your system's audio buffer size or network routing.
