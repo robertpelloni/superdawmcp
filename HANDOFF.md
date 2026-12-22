@@ -1,3 +1,23 @@
+# Session Handoff — 2026-12-22 loop 29m escalated-shell live gates FULL PASS (v3.37.4 holds, no source changes)
+
+## What changed this loop
+- No source changes. `git fetch origin` clean — `main` in sync with `origin/main`. Submodules uninitialized reference-staging by design (`-` prefix on all `third_party/*` — verified, not a defect).
+- Live gates green via escalated shell: `go build ./pkg/... ./cmd/...` exit 0; `go test -count=1 ./pkg/... ./cmd/...` all ok (`pkg/daw`, `pkg/engine`, `pkg/mcp`, `pkg/vst`, `cmd/superdaw`; rest no test files).
+- Real-Edge CDP `:9222` vs `localhost:8081` (audit server `bin/superdaw-audit.exe`, quit gracefully via `/api/quit` 200, temp binary removed, release `bin/superdaw-mcp*` intact): parity 6/6 PASS (one-ui, 0 hidden, legacy shim safe, studio-light re-skin + restore exact); console audit PASS (0 defects on `/` + `/remote`); affordance audit PASS (0 defects); dashboard crawl clean (routes `/`, `/remote`, `/obs` render, tools ok, only intended 400/404 edge-probe responses).
+- One-UI intact (`theme.go` `[data-tier]` no-hide; `remote.go` static `data-view="one-ui"` + compat shim; `ui.go` badge `v3.37.4 Active`); `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4. Secrets probes 0 matches (`pkg/`, `cmd/`).
+- Hygiene: left pre-existing untracked `fleet-report-entry-*.md` + `fleet-cycle-*.md` + `scripts/cdp_muse_identify.mjs` in place; never delete user work.
+- Muse.ai sweep still blocked: Edge `:9222` holds generic `https://muse.ai/` plus unrelated tabs/workers — no SuperDAW project thread, so nothing posted per unrelated-thread guardrail. Multi-model consensus needs Robert to name the thread.
+
+## Coverage / triage
+- `P0`: none. Blocking-defect classes green this loop.
+- `P1`: dual-agent Muse.ai external sweep + multi-model consensus (blocked on Robert, unchanged); full-tree `go test ./...` hang diagnosis (likely `tests/` harness, unchanged code).
+- `P2`: `pkg/vst/libvst3` bring-up (gated `vst3host`), multi-instance clustering.
+
+## Next
+1. Muse.ai project-thread sweep once Robert names the thread; `libvst3` SDK + clustering (long-horizon).
+
+---
+
 # Session Handoff — 2026-12-22 loop 29m scoped-gates + full CDP PASS (v3.37.4 holds, no source changes)
 
 ## What changed this loop
