@@ -4,6 +4,65 @@
 - No source changes. `git fetch origin` clean — `main` in sync with `origin/main` (0 ahead/behind). All 4 local AI branches show empty `main...branch` diff (0 unique commits at risk — stranded-work clear). Submodules remain uninitialized reference-staging by design (`-` prefix on all `third_party/*` — verified, not a defect).
 - Live gates green via escalated shell (default sandbox reports `windows_elevated setup_required`): `go build ./pkg/... ./cmd/...` clean; `go test -count=1 ./pkg/mcp/... ./pkg/engine/... ./pkg/ux/...` pass (`pkg/ux/dashboard` no test files).
 - Real-Edge CDP `:9222` vs `localhost:8081` (audit server `bin/superdaw-audit.exe`, quit gracefully via `/api/quit` 200, temp binary removed, release `bin/superdaw-mcp*` untouched): parity 6/6 PASS (one-ui, 0 hidden, legacy shim safe, studio-light re-skin + restore exact); console audit PASS (0 defects on `/` + `/remote`); affordance audit PASS (0 defects); dashboard crawl clean (routes `/`, `/remote`, `/obs` render; tools ok; only intended 400/404 edge-probe responses).
+- One-UI intact (`pkg/ux/dashboard/theme.go:79-81` `[data-tier]` no-hide, `super-hint` hidden; `pkg/ux/dashboard/remote.go:41` static `data-view="one-ui"`; `pkg/ux/dashboard/ui.go:413` badge `v3.37.4 Active` — verified); `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4. Secrets probes 0 matches (private-key patterns across `pkg/`, `cmd/`, `docs/`; password/api-key patterns across `pkg/`, `cmd/`).
+- Hygiene: left pre-existing untracked `fleet-report-entry-*.md` + `fleet-cycle-*.md` + `scripts/cdp_muse_identify.mjs` in place (same as prior loops, never delete user work).
+- Muse.ai sweep still blocked: Edge `:9222` holds unrelated tabs (frontend :5190, Omnifeed :3000, Hermes :9120, Autositcom :8503, frontend :5222, DANCE :4176, MasterBeat :4174, Borg :3200 x2, UnitedBeats landing/admin, Transpilation Studio :18081, Emperor Musk :5002, TurntUpToddler :3000/radio, HyperNexus :7779 x2, Copilot/newtab/extensions/workers) plus generic Chat — Bobbi thread `https://muse.ai/thread/841f6c0d-2015-4b6a-8c8f-d60831b05252` with no SuperDAW project thread, so nothing posted per unrelated-thread guardrail. Multi-model consensus needs Robert to name the thread.
+
+## Coverage / triage
+- `P0`: none. Blocking-defect classes green this loop.
+- `P1`: dual-agent Muse.ai external sweep + multi-model consensus (blocked on Robert, unchanged).
+- `P2`: `pkg/vst/libvst3` bring-up (gated `vst3host`), multi-instance clustering.
+
+## Next
+1. Commit + push this `HANDOFF.md` (checks green, per ladder).
+2. Muse.ai project-thread sweep once Robert names the thread; `libvst3` SDK + clustering (long-horizon).
+
+---
+
+# Session Handoff — 2026-12-22 loop 29m shell-down static re-verify (v3.37.4 holds, Muse.ai thread located but unconfirmed)
+
+## What changed this loop
+- No source changes. Static-only re-verify via file tools (shell down): One-UI intact (`pkg/ux/dashboard/theme.go:79-81` `[data-tier="super"] { display: revert; }`, `super-hint` hidden; `pkg/ux/dashboard/remote.go:41` static `data-view="one-ui"`; `pkg/ux/dashboard/ui.go:413` badge `v3.37.4 Active` — verified).
+- Contract/version intact: `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4 and console badge.
+- Secrets probes: private-key patterns 0 matches across `pkg/`, `cmd/`, `docs/`; password/api-key regex 0 matches across `pkg/`, `cmd/` — verified static.
+- Edge `:9222` via `web_fetch` 200 OK: Muse.ai thread located (`Chat — Bobbi`, `https://muse.ai/thread/841f6c0d-2015-4b6a-8c8f-d60831b05252`) plus unrelated tabs/workers (frontend :5190/:5222, Omnifeed :3000, Hermes :9120, Autositcom :8503, DANCE :4176, MasterBeat :4174, Borg :3200, UnitedBeats landing/admin, Transpilation Studio :18081, Emperor Musk :5002, TurntUpToddler :3000/radio, HyperNexus :7779 x2, Copilot/newtab/extensions/workers). Thread context not confirmed as SuperDAW project thread, so nothing posted per unrelated-thread guardrail; multi-model consensus blocked on Robert naming the thread.
+- Portfolio tiers static: Tier 1 `cmd/superdaw` + `pkg/ux/dashboard` + `pkg/mcp` + `pkg/engine` + `pkg/vst` + `pkg/daw`; Tier 2 `mobile/` + `scripts/cdp_*`; Tier 3 `third_party/*` reference-staging + `libvst3` gated (`vst3host`) + clustering.
+
+## Blocked (shell down)
+- `git fetch/pull`, submodule sync, `go build/test`, live Edge CDP crawl, commit/push — shell reports `sandbox enforcement unavailable: windows_elevated setup_required`. No commits made per ladder.
+
+## Next
+1. Re-run live gates when shell recovers, then commit/push only if green.
+2. Muse.ai sweep once Robert confirms the project thread.
+
+---
+
+# Session Handoff — 2026-12-22 loop 29m shell-down static re-verify ARCHIVED (v3.37.4 held, no project thread)
+
+## What changed that loop
+- No source changes. Static-only re-verify via file tools (shell down): One-UI intact (`pkg/ux/dashboard/theme.go:79-81` `[data-tier="super"] { display: revert; }`, `super-hint` hidden; `pkg/ux/dashboard/remote.go:41` static `data-view="one-ui"`; `pkg/ux/dashboard/ui.go:413` badge `v3.37.4 Active` — verified).
+- Contract/version intact: `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4.
+- Secrets probes: private-key 0 matches across `pkg/`, `cmd/`, `docs/`; password/api-key 0 matches across `pkg/`, `cmd/` — verified.
+- Submodules reference-staging by design (`.gitmodules` 33 `third_party/*` entries); `scripts/cdp_*` 5 harnesses present.
+- Edge `:9222` via `web_fetch` 200 OK: only generic `https://muse.ai/` title "Chat — Bobbi" with no SuperDAW project thread, plus unrelated tabs/workers (Omnifeed :3000, Hermes :9120, Autositcom :8503, frontend :5222/:5190, DANCE :4176, MasterBeat :4174, Borg :3200, UnitedBeats landing/admin, Transpilation Studio :18081, Emperor Musk :5002, TurntUpToddler :3000/radio, HyperNexus :7779 x2, Copilot/newtab/extensions/workers). Nothing posted per unrelated-thread guardrail; multi-model consensus blocked on Robert naming the thread.
+- Portfolio tiers static: Tier 1 `cmd/superdaw` + `pkg/ux/dashboard` + `pkg/mcp` + `pkg/engine` + `pkg/vst` + `pkg/daw`; Tier 2 `mobile/` + `scripts/cdp_*`; Tier 3 `third_party/*` reference-staging + `libvst3` gated (`vst3host`) + clustering.
+
+## Blocked (shell down)
+- `git fetch/pull`, submodule sync, `go build/test`, live Edge CDP crawl, commit/push — shell reports `sandbox enforcement unavailable: windows_elevated setup_required`. No commits made per ladder.
+- Muse.ai sweep + multi-model consensus blocked (no named SuperDAW project thread).
+
+## Next
+1. Re-run live gates when shell recovers, then commit/push only if green.
+2. Muse.ai sweep once Robert names the thread.
+
+---
+
+# Session Handoff — 2026-12-22 loop 29m live-gates green via escalated shell (v3.37.4 holds, full CDP PASS)
+
+## What changed this loop
+- No source changes. `git fetch origin` clean — `main` in sync with `origin/main` (0 ahead/behind). All 4 local AI branches show empty `main...branch` diff (0 unique commits at risk — stranded-work clear). Submodules remain uninitialized reference-staging by design (`-` prefix on all `third_party/*` — verified, not a defect).
+- Live gates green via escalated shell (default sandbox reports `windows_elevated setup_required`): `go build ./pkg/... ./cmd/...` clean; `go test -count=1 ./pkg/mcp/... ./pkg/engine/... ./pkg/ux/...` pass (`pkg/ux/dashboard` no test files).
+- Real-Edge CDP `:9222` vs `localhost:8081` (audit server `bin/superdaw-audit.exe`, quit gracefully via `/api/quit` 200, temp binary removed, release `bin/superdaw-mcp*` untouched): parity 6/6 PASS (one-ui, 0 hidden, legacy shim safe, studio-light re-skin + restore exact); console audit PASS (0 defects on `/` + `/remote`); affordance audit PASS (0 defects); dashboard crawl clean (routes `/`, `/remote`, `/obs` render; tools ok; only intended 400/404 edge-probe responses).
 - One-UI intact (`pkg/ux/dashboard/theme.go:79-81` `[data-tier]` no-hide, `super-hint` hidden; `pkg/ux/dashboard/remote.go:41` static `data-view="one-ui"`); `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4. Secrets probes 0 matches (private-key patterns across `pkg/`, `cmd/`, `docs/`; password/api-key patterns across `pkg/`, `cmd/`).
 - Hygiene: left pre-existing untracked `fleet-report-entry-*.md` + `fleet-cycle-*.md` + `scripts/cdp_muse_identify.mjs` in place (same as prior loops, never delete user work).
 - Muse.ai sweep still blocked: Edge `:9222` holds unrelated tabs (Hermes :9120, Autositcom :8503, frontend :5222/:5190, DANCE controller :4176, MasterBeat :4174, Borg :3200 x2, UnitedBeats landing/admin, Transpilation Studio :18081, Emperor Musk :5002, TurntUpToddler :3000/radio, HyperNexus :7779 x2, Copilot/newtab/extensions/workers) plus generic `https://muse.ai/` with no SuperDAW project thread, so nothing posted per unrelated-thread guardrail. Multi-model consensus needs Robert to name the thread.
