@@ -1,3 +1,45 @@
+# Session Handoff — 2026-12-22 loop 29m scoped-gates + full CDP PASS (v3.37.4 holds, no source changes)
+
+## What changed this loop
+- No source changes. `git fetch origin` clean — `main` in sync with `origin/main`. Submodules uninitialized reference-staging by design (`-` prefix on all `third_party/*` — verified, not a defect).
+- Scoped gates green via escalated shell: `go build ./pkg/... ./cmd/...` clean; `go test -count=1 ./pkg/... ./cmd/...` all pass (`pkg/daw`, `pkg/engine`, `pkg/mcp`, `pkg/vst`, `cmd/superdaw`; rest no test files).
+- Real-Edge CDP `:9222` vs `localhost:8081` (audit server `bin/superdaw-audit.exe`, quit gracefully via `/api/quit`, temp binary removed): parity 6/6 PASS (one-ui, 0 hidden, legacy shim safe, studio-light re-skin + restore exact); console audit PASS (0 defects on `/` + `/remote`); affordance audit PASS (0 defects).
+- One-UI intact (`theme.go` `[data-tier]` no-hide; `remote.go` static `data-view="one-ui"` + compat shim; `ui.go` badge `v3.37.4 Active`); `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4. Secrets probes 0 matches (`pkg/`, `cmd/`).
+- Hygiene: left pre-existing untracked `fleet-report-entry-*.md` + `fleet-cycle-*.md` + `scripts/cdp_muse_identify.mjs` in place; never delete user work.
+- Muse.ai sweep still blocked: Edge `:9222` holds only generic `Chat — Bobbi` (`https://muse.ai/`) plus `about:blank`/`newtab` — no SuperDAW project thread, so nothing posted per unrelated-thread guardrail. Multi-model consensus needs Robert to name the thread.
+
+## Coverage / triage
+- `P0`: none. Blocking-defect classes green this loop.
+- `P1`: dual-agent Muse.ai external sweep + multi-model consensus (blocked on Robert, unchanged); full-tree `go test ./...` hang diagnosis (likely `tests/` harness, unchanged code).
+- `P2`: `pkg/vst/libvst3` bring-up (gated `vst3host`), multi-instance clustering.
+
+## Next
+1. Commit + push this `HANDOFF.md` only (scoped + CDP checks green, per ladder).
+2. Muse.ai project-thread sweep once Robert names the thread; `libvst3` SDK + clustering (long-horizon).
+
+---
+
+# Session Handoff — 2026-12-22 loop 29m live-gates green via escalated shell (v3.37.4 holds, full CDP PASS)
+
+## What changed this loop
+- No source changes. `git fetch origin` clean — `main` in sync with `origin/main`. Branch check: 3 AI branches at 0 unique commits; `dynamic-schemas-submodules-18067879313263238256` shows 2 merge-topology commits with empty `main...branch` diff — already integrated, stranded-work clear. Submodules uninitialized reference-staging by design (`-` prefix on all `third_party/*` — verified, not a defect).
+- Live gates green via escalated shell (default sandbox reports `windows_elevated setup_required`): `go build ./pkg/... ./cmd/...` clean (GOPROXY=off); `go test -count=1 ./pkg/... ./cmd/...` pass (`pkg/daw`, `pkg/engine`, `pkg/mcp`, `pkg/vst`, `cmd/superdaw`; rest no test files).
+- Real-Edge CDP `:9222` vs `localhost:8081` (audit server `bin/superdaw-audit.exe`, quit gracefully via `/api/quit` 200, temp binary removed, release `bin/superdaw-mcp*` untouched): parity 6/6 PASS (one-ui, 0 hidden, legacy shim safe, studio-light re-skin + restore exact); console audit PASS (0 defects on `/` + `/remote`); affordance audit PASS (0 defects); dashboard crawl clean (routes `/`, `/remote`, `/obs` render; tools ok; only intended 400/404 edge-probe responses).
+- One-UI intact (`pkg/ux/dashboard/theme.go` `[data-tier]` no-hide; `pkg/ux/dashboard/remote.go:41` static `data-view="one-ui"`; `pkg/ux/dashboard/ui.go:413` badge `v3.37.4 Active` + JS one-ui compat shim — verified); `VERSION.md` 3.37.4 matches `CHANGELOG.md` v3.37.4. Secrets probes 0 matches (private-key patterns across `pkg/`, `cmd/`, `docs/`).
+- Hygiene: left pre-existing untracked `fleet-report-entry-*.md` + `fleet-cycle-*.md` + `scripts/cdp_muse_identify.mjs` in place (same as prior loops, never delete user work).
+- Muse.ai sweep still blocked: Edge `:9222` holds unrelated tabs plus generic Chat — Bobbi thread with no SuperDAW project thread, so nothing posted per unrelated-thread guardrail. Multi-model consensus needs Robert to name the thread.
+
+## Coverage / triage
+- `P0`: none. Blocking-defect classes green this loop.
+- `P1`: dual-agent Muse.ai external sweep + multi-model consensus (blocked on Robert, unchanged); full-tree `go test ./...` hang diagnosis (likely `tests/` integration harness, unchanged code).
+- `P2`: `pkg/vst/libvst3` bring-up (gated `vst3host`), multi-instance clustering.
+
+## Next
+1. Commit + push this `HANDOFF.md` only if Robert asks (scoped checks green; standing git rule: no auto-commit).
+2. Muse.ai project-thread sweep once Robert names the thread; `libvst3` SDK + clustering (long-horizon).
+
+---
+
 # Session Handoff — 2026-12-22 loop 29m scoped-gates green, full-tree timeout (v3.37.4 holds, full CDP PASS)
 
 ## What changed this loop
